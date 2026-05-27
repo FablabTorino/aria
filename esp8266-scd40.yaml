@@ -1,0 +1,70 @@
+esphome:
+  name: esp8266-scd40
+
+esp8266:
+  board: nodemcuv2
+
+# Enable logging
+logger:
+
+# Enable Home Assistant API
+api:
+  password: ""
+
+ota:
+  - platform: esphome
+    password: ""
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+web_server:
+  port: 80
+  version: 3
+
+http_request:
+  useragent: esphome/device
+  verify_ssl: false
+  timeout: 10s
+
+i2c:
+  sda: GPIO4
+  scl: GPIO5
+  scan: true
+
+sensor:
+  - platform: scd4x
+    co2:
+      name: "Workshop CO2"
+      id: scd40_co2
+    temperature:
+      name: "Workshop Temperature"
+      id: scd40_temperature
+    humidity:
+      name: "Workshop Humidity"
+      id: scd40_humidity
+
+interval:
+  - interval: 145s
+    then:
+      - script.execute: send_env_data
+
+script:
+  - id: send_env_data
+    then:
+      - http_request.post:
+          url: https://api.sensor.community/v1/push-sensor-data/
+          request_headers:
+            X-Pin: "40"
+            X-Sensor: "esp8266-0XXXXA"
+            Content-Type: "application/json"
+          body: !lambda |-
+            return std::string("{") +
+              "\"software_version\": \"esphome-custom\"," +
+              "\"sensordatavalues\": [" +
+                "{\"value_type\": \"co2_ppm\", \"value\": \"" + to_string(id(scd40_co2).state) + "\"}," +
+                "{\"value_type\": \"temperature\", \"value\": \"" + to_string(id(scd40_temperature).state) + "\"}," +
+                "{\"value_type\": \"humidity\", \"value\": \"" + to_string(id(scd40_humidity).state) + "\"}" +
+              "]" +
+            "}";
