@@ -2,7 +2,7 @@
 // Live data comes from the same Server-Sent Events feed (/events) the stock UI uses.
 // Colour follows the on-device "Workshop CO2 Level" text sensor, so the thresholds
 // live only in the device YAML (co2_warn_ppm / co2_high_ppm), shared with the LEDs.
-// Used by esp8266-scd40.yaml and esp8266-mhz19.yaml; temperature/humidity tiles
+// Used by esp8266-scd40.yaml and esp8266-c8.yaml; temperature/humidity tiles
 // stay hidden on boards that don't publish them.
 
 const LEVELS = {
