@@ -44,6 +44,56 @@ Upload sensor.community / openSenseMap disattivati (commentati in fondo al YAML)
 Per attivarli: segreti `c8_sensor_community_id`, `c8_open_sensor_box_id`,
 `c8_open_sensor_id`, `c8_opensense_token` in `secrets.yaml`.
 
+## Cablaggio ESP32 (`esp32-mics4514.yaml`)
+
+NodeMCU-32S con MiCS-4514 + SDS011 (polveri sottili) + modulo AHT20+BMP280
+(temperatura, umidità, pressione).
+
+| Sensore | Pin sensore | ESP32 | Note |
+|---|---|---|---|
+| MiCS-4514 | VCC / GND | 5V / GND | PRE scollegato |
+| MiCS-4514 | RED / NOX | GPIO35 / GPIO34 | ciascuno tramite partitore 10k/10k |
+| SDS011 | 5V | **5V** (VIN) | serve 5 V, non 3V3 |
+| SDS011 | GND | GND | |
+| SDS011 | TXD | GPIO16 (RX2) | logica 3.3 V |
+| SDS011 | RXD | GPIO17 (TX2) | serve per mettere in pausa ventola e laser |
+| AHT20+BMP280 | VIN / GND | 3V3 / GND | |
+| AHT20+BMP280 | SDA / SCL | GPIO21 / GPIO22 | indirizzi 0x38 (AHT20), 0x77 (BMP280; 0x76 su alcuni moduli, vedi scan I2C nel log) |
+
+L'SDS011 misura ogni 5 minuti (si accende 30 s prima della lettura) per
+allungare la vita del laser.
+
+### MiCS-4514
+
+Due sensori a ossido metallico riscaldati nello stesso contenitore:
+
+- **RED**: gas riducenti (CO, etanolo, H2, NH3, CH4, VOC).
+- **NOX**: gas ossidanti (NO2).
+
+Catena: volt lato sensore (`multiply: 2.0` compensa il partitore, media 60 s)
+→ resistenza del sensore Rs (resistenze di carico sulla scheda: 47k RED, 22k NOX,
+codici SMD 473 / 223, in parallelo col partitore da 20k) → Rs/R0 → ppm stimati
+(curve MiCS-6814 della libreria Seeed: CO = 4.385·(Rs/R0)^-1.179,
+NO2 = (Rs/R0)^1.007 / 6.855).
+
+R0 è la Rs in aria pulita: impostata in automatico 10 minuti dopo il primo avvio
+e salvata in flash. Dopo ~24 h di funzionamento in aria pulita premere il pulsante
+**"MiCS calibrate R0 (clean air)"** nella pagina web. **I ppm sono stime**
+(errore di un fattore 2 o più): utili per le variazioni, non come valori assoluti. Il riscaldatore ha
+bisogno di qualche minuto prima di letture sensate (24 h+ di burn-in per valori
+stabili). Prova rapida: alito o alcol vicino al sensore, RED deve cambiare in
+pochi secondi.
+
+Attenzione al cablaggio:
+
+- Sulla NodeMCU-32S le etichette sono **solo sul retro**: a scheda dritta le
+  file sono specchiate. 5V è l'ultimo pin della fila sinistra, lato USB.
+- **CMD** (accanto a 5V) sembra "GND" ma è un pin della flash: collegarci GND o
+  5V blocca l'avvio (reset continui con `flash read err` nel log seriale). Lo
+  stesso vale per SD2, SD3, CLK, SD0, SD1.
+- Se una resistenza del partitore non arriva a GND il pin riceve fino a 5 V e la
+  lettura supera i 5 V (ADC saturo): da correggere subito.
+
 ## Riferimenti
 
 - [ESPHome Web Server](https://esphome.io/components/web_server/) - componente web server per esporre i dati dei sensori

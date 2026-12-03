@@ -1,0 +1,199 @@
+substitutions:
+  # MiCS-4514 conversion. CJMCU-4514 load resistors (SMD codes 473 / 223):
+  # 47k on RED, 22k on NOX (assumed mapping), each in parallel with our
+  # 10k+10k divider (20k) -> effective load in kOhm.
+  mics_vcc: "5.0"
+  mics_rl_red: "14.03"  # 47k || 20k
+  mics_rl_nox: "10.48"  # 22k || 20k
+  mics_warmup_ms: "600000"  # no ratio/ppm for the first 10 min after boot
+
+esphome:
+  name: esp32-mics4514
+
+esp32:
+  board: nodemcu-32s
+  framework:
+    type: esp-idf
+
+# Enable logging
+logger:
+
+# Enable Home Assistant API
+api:
+  password: ""
+
+ota:
+  - platform: esphome
+    password: ""
+
+wifi:
+  networks:
+    - ssid: !secret home_wifi_ssid
+      password: !secret home_wifi_password
+    - ssid: !secret wifi_ssid
+      password: !secret wifi_password
+
+  ap:
+    ap_timeout: 30s
+
+web_server:
+  port: 80
+  version: 3
+
+# SDS011 on hardware UART2. Sensor 5V -> VIN (5V from USB), GND -> GND,
+# TXD -> GPIO16, RXD -> GPIO17 (both 3.3 V logic, no level shifter needed).
+uart:
+  id: sds_uart
+  rx_pin: GPIO16
+  tx_pin: GPIO17  # needed so ESPHome can sleep the fan/laser between reads
+  baud_rate: 9600
+
+# AHT20+BMP280 module: VIN -> 3V3, GND -> GND, SDA -> GPIO21, SCL -> GPIO22.
+i2c:
+  sda: GPIO21
+  scl: GPIO22
+  scan: true
+
+# MiCS-4514 baseline (R0 = sensor resistance in clean air), kept across
+# reboots. Set automatically 10 min after the first boot; press the
+# "MiCS calibrate R0" button after ~24 h of running in clean air.
+globals:
+  - id: r0_red
+    type: float
+    restore_value: true
+    initial_value: "0"
+  - id: r0_nox
+    type: float
+    restore_value: true
+    initial_value: "0"
+
+button:
+  - platform: template
+    name: "MiCS calibrate R0 (clean air)"
+    on_press:
+      - lambda: |-
+          if (!isnan(id(mics_red_rs).state)) id(r0_red) = id(mics_red_rs).state;
+          if (!isnan(id(mics_nox_rs).state)) id(r0_nox) = id(mics_nox_rs).state;
+          ESP_LOGI("mics", "R0 set: RED %.1f kOhm, NOX %.2f kOhm", id(r0_red), id(r0_nox));
+
+# MiCS-4514 (CJMCU-4514): VCC -> 5V, GND -> GND, PRE not connected.
+# Each output goes through a 10k/10k divider (max 2.5 V at the pin);
+# multiply: 2.0 gives back the sensor-side voltage.
+# Chain: volts -> Rs (sensor resistance) -> Rs/R0 -> ppm.
+# ppm uses the MiCS-6814 (same RED/OX dies) power-law fits from Seeed's
+# Mutichannel_Gas_Sensor library: CO = 4.385 * (Rs/R0)^-1.179,
+# NO2 = (Rs/R0)^1.007 / 6.855. Uncalibrated: rough estimates only
+# (expect a factor of 2 or more), good for trends.
+sensor:
+  - platform: adc
+    pin: GPIO35  # P35
+    name: "MiCS RED"
+    id: mics_red
+    attenuation: 12db
+    update_interval: 10s
+    filters:
+      - multiply: 2.0
+      - sliding_window_moving_average:
+          window_size: 6
+          send_every: 1
+  - platform: adc
+    pin: GPIO34  # P34
+    name: "MiCS NOX"
+    id: mics_nox
+    attenuation: 12db
+    update_interval: 10s
+    filters:
+      - multiply: 2.0
+      - sliding_window_moving_average:
+          window_size: 6
+          send_every: 1
+  - platform: template
+    name: "MiCS RED Rs"
+    id: mics_red_rs
+    unit_of_measurement: "kΩ"
+    accuracy_decimals: 1
+    update_interval: 10s
+    lambda: |-
+      float v = id(mics_red).state;
+      if (isnan(v) || v < 0.02f || v > ${mics_vcc} - 0.02f) return NAN;
+      return ${mics_rl_red} * (${mics_vcc} - v) / v;
+  - platform: template
+    name: "MiCS NOX Rs"
+    id: mics_nox_rs
+    unit_of_measurement: "kΩ"
+    accuracy_decimals: 2
+    update_interval: 10s
+    lambda: |-
+      float v = id(mics_nox).state;
+      if (isnan(v) || v < 0.02f || v > ${mics_vcc} - 0.02f) return NAN;
+      return ${mics_rl_nox} * (${mics_vcc} - v) / v;
+  - platform: template
+    name: "MiCS RED Rs/R0"
+    id: mics_red_ratio
+    accuracy_decimals: 3
+    update_interval: 10s
+    lambda: |-
+      float rs = id(mics_red_rs).state;
+      if (isnan(rs) || millis() < ${mics_warmup_ms}) return NAN;
+      if (id(r0_red) <= 0) id(r0_red) = rs;
+      return rs / id(r0_red);
+  - platform: template
+    name: "MiCS NOX Rs/R0"
+    id: mics_nox_ratio
+    accuracy_decimals: 3
+    update_interval: 10s
+    lambda: |-
+      float rs = id(mics_nox_rs).state;
+      if (isnan(rs) || millis() < ${mics_warmup_ms}) return NAN;
+      if (id(r0_nox) <= 0) id(r0_nox) = rs;
+      return rs / id(r0_nox);
+  - platform: template
+    name: "CO (estimate)"
+    unit_of_measurement: "ppm"
+    device_class: carbon_monoxide
+    state_class: measurement
+    accuracy_decimals: 1
+    update_interval: 10s
+    lambda: |-
+      float r = id(mics_red_ratio).state;
+      if (isnan(r) || r <= 0) return NAN;
+      return 4.385f * powf(r, -1.179f);
+  - platform: template
+    name: "NO2 (estimate)"
+    unit_of_measurement: "ppm"  # no device_class: HA wants µg/m³ for NO2
+    state_class: measurement
+    accuracy_decimals: 3
+    update_interval: 10s
+    lambda: |-
+      float r = id(mics_nox_ratio).state;
+      if (isnan(r) || r <= 0) return NAN;
+      return powf(r, 1.007f) / 6.855f;
+  # Wakes the sensor 30 s before each read and sleeps it after (laser life
+  # is ~8000 h of running).
+  - platform: sds011
+    uart_id: sds_uart
+    update_interval: 5min
+    pm_2_5:
+      name: "PM2.5"
+    pm_10_0:
+      name: "PM10"
+  - platform: aht10
+    variant: AHT20
+    temperature:
+      name: "Temperature"
+    humidity:
+      name: "Humidity"
+    update_interval: 60s
+  - platform: bmp280_i2c
+    address: 0x77  # 0x76 on some modules: check the I2C scan in the log
+    temperature:
+      name: "BMP280 Temperature"
+      disabled_by_default: true  # AHT20's is the one to use
+    pressure:
+      name: "Pressure"
+    update_interval: 60s
+  - platform: uptime
+    name: "Uptime"
+  - platform: wifi_signal
+    name: "WiFi signal"
+    update_interval: 60s
