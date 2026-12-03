@@ -1,7 +1,9 @@
 // Custom page for the ESPHome web_server, served as /0.js (see web_server.js_include).
 // Live data comes from the same Server-Sent Events feed (/events) the stock UI uses.
 // Colour follows the on-device "Workshop CO2 Level" text sensor, so the thresholds
-// live only in esp8266-scd40.yaml (co2_warn_ppm / co2_high_ppm), shared with the LEDs.
+// live only in the device YAML (co2_warn_ppm / co2_high_ppm), shared with the LEDs.
+// Used by esp8266-scd40.yaml and esp8266-mhz19.yaml; temperature/humidity tiles
+// stay hidden on boards that don't publish them.
 
 const LEVELS = {
   good: { bg: "#1b7f3b", fg: "#fff", label: "Good" },
@@ -32,7 +34,7 @@ document.querySelector("esp-app")?.remove();
 document.body.insertAdjacentHTML(
   "beforeend",
   `<div id=co2>–</div><div id=unit>ppm CO₂</div><div id=lvl></div>
-<div id=env><div><span id=t>–</span><small>Temperature</small></div><div><span id=h>–</span><small>Humidity</small></div></div>
+<div id=env><div id=tc hidden><span id=t>–</span><small>Temperature</small></div><div id=hc hidden><span id=h>–</span><small>Humidity</small></div></div>
 <div id=meta><span id=upd>connecting…</span> · <a href=# id=adv>details</a></div>`
 );
 
@@ -53,8 +55,8 @@ function onState(e) {
   const d = JSON.parse(e.data);
   switch (d.id) {
     case "sensor-workshop_co2": $("co2").textContent = fmt(d.value, 0); break;
-    case "sensor-workshop_temperature": $("t").textContent = fmt(d.value, 1) + " °C"; break;
-    case "sensor-workshop_humidity": $("h").textContent = fmt(d.value, 0) + " %"; break;
+    case "sensor-workshop_temperature": $("t").textContent = fmt(d.value, 1) + " °C"; $("tc").hidden = false; break;
+    case "sensor-workshop_humidity": $("h").textContent = fmt(d.value, 0) + " %"; $("hc").hidden = false; break;
     case "text_sensor-workshop_co2_level": setLevel(d.value); break;
     default: return;
   }
