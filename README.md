@@ -100,5 +100,5 @@ Attenzione al cablaggio:
 - [ESPHome PMSx003 Sensor](https://esphome.io/components/sensor/pmsx003/) - componente per il sensore di particolato Plantower
 - [Plantower PMS5003 - Manuale (PDF)](https://www.aqmd.gov/docs/default-source/aq-spec/resources-page/plantower-pms5003-manual_v2-3.pdf) - datasheet del sensore PMS5003
 - [ESP32-C6 Super Mini](https://www.espboards.dev/esp32/esp32-c6-super-mini/) - scheda ESP32-C6 utilizzata nel progetto
-
+- [Wiring the MiCS-4514](https://claude.ai/artifact/MAE24was7vLtyxyCMvfCsm)
 Credenziali (WiFi, Home Assistant): `CREDENTIALS.md`, non versionato. Segreti ESPHome in `secrets.yaml`, non versionato.
