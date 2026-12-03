@@ -2,7 +2,7 @@ substitutions:
   open_sensor_box_id: !secret open_sensor_box_id
   open_sensor_id: !secret open_sensor_id
   co2_warn_ppm: "1000"  # LED 1 (D3) on at/above this
-  co2_high_ppm: "1500"  # LED 2 (D4) also on at/above this
+  co2_high_ppm: "1500"  # LED 2 (D5) also on at/above this
 
 esphome:
   name: esp8266-scd40
@@ -47,23 +47,52 @@ i2c:
   scl: GPIO5
   scan: true
 
-# CO2 alert LEDs. D3 = GPIO0, D4 = GPIO2 (both boot strapping pins;
-# D4 also drives the on-board blue LED, which is active-low).
+# CO2 alert LEDs, wired 3V3 -> resistor -> LED -> pin, so lit when the pin is
+# LOW (inverted). Sinking keeps D3 (GPIO0, boot strapping) high at boot.
 output:
   - platform: gpio
-    pin: D3
+    pin:
+      number: D3
+      inverted: true
     id: led_co2_warn
   - platform: gpio
-    pin: D4
+    pin:
+      number: D5  # GPIO14
+      inverted: true
     id: led_co2_high
+  # On-board blue LED (D4 / GPIO2, active-low): "ready" indicator, see interval.
+  - platform: gpio
+    pin:
+      number: D4
+      inverted: true
+    id: led_ready
+
+globals:
+  - id: last_co2_ms  # millis() of the last valid CO2 reading; 0 = none yet
+    type: uint32_t
+    initial_value: "0"
+
+# Diagnostics: reset reason (why it last rebooted) and uptime.
+debug:
+  update_interval: 60s
 
 text_sensor:
+  - platform: debug
+    reset_reason:
+      name: "Reset Reason"
+      id: reset_reason
   - platform: template
     name: "Workshop CO2 Level"  # good / warn / high; drives the web page colour
     id: co2_level
     update_interval: never
 
 sensor:
+  - platform: uptime
+    name: "Uptime"
+    id: uptime_s
+  - platform: debug
+    free:
+      name: "Free Heap"
   - platform: scd4x
     co2:
       name: "Workshop CO2"
@@ -71,6 +100,7 @@ sensor:
       on_value:
         then:
           - lambda: |-
+              if (!std::isnan(x)) id(last_co2_ms) = millis();
               id(led_co2_warn).set_state(x >= ${co2_warn_ppm});
               id(led_co2_high).set_state(x >= ${co2_high_ppm});
               std::string level = x >= ${co2_high_ppm} ? "high" : x >= ${co2_warn_ppm} ? "warn" : "good";
@@ -83,6 +113,17 @@ sensor:
       id: scd40_humidity
 
 interval:
+  # On-board LED: solid once WiFi is up and the SCD40 has given a reading in the
+  # last 3 min (it reads every 60 s); blinks otherwise (booting, no WiFi, or
+  # sensor stalled).
+  - interval: 500ms
+    then:
+      - lambda: |-
+          static bool blink = false;
+          bool ready = wifi::global_wifi_component->is_connected() &&
+                       id(last_co2_ms) != 0 && millis() - id(last_co2_ms) < 180000;
+          blink = !blink;
+          id(led_ready).set_state(ready || blink);
   - interval: 145s
     then:
       - script.execute: send_env_data
