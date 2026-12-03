@@ -94,6 +94,7 @@ sensor:
     free:
       name: "Free Heap"
   - platform: scd4x
+    id: scd40
     co2:
       name: "Workshop CO2"
       id: scd40_co2
@@ -111,6 +112,17 @@ sensor:
     humidity:
       name: "Workshop Humidity"
       id: scd40_humidity
+
+button:
+  # Forced recalibration: run the sensor 3+ min in outdoor air (shade, no
+  # breath nearby), then press. Sets the current reading to 430 ppm.
+  - platform: template
+    name: "Calibrate CO2 to 430 ppm (outdoor air)"
+    entity_category: config
+    on_press:
+      - scd4x.perform_forced_calibration:
+          id: scd40
+          value: 430
 
 interval:
   # On-board LED: solid once WiFi is up and the SCD40 has given a reading in the

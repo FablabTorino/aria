@@ -4,6 +4,9 @@ substitutions:
   # open_sensor_id: !secret c8_open_sensor_id
   co2_warn_ppm: "1000"  # LED 1 (D1) on at/above this
   co2_high_ppm: "1500"  # LED 2 (D2) also on at/above this
+  # CO2 correction in ppm, added to every reading. Set from the outdoor test:
+  # 430 minus what the sensor shows after 20-30 min in outdoor air.
+  c8_offset_ppm: "0"
 
 esphome:
   name: esp8266-c8
@@ -80,6 +83,7 @@ sensor:
     accuracy_decimals: 0
     update_interval: never
     filters:
+      - offset: ${c8_offset_ppm}
       - throttle_average: 60s
     on_value:
       then:
