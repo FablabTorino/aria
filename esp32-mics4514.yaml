@@ -38,6 +38,10 @@ wifi:
   ap:
     ap_timeout: 30s
 
+http_request:
+  useragent: esphome/device
+  timeout: 10s
+
 web_server:
   port: 80
   version: 3
@@ -151,6 +155,7 @@ sensor:
       return rs / id(r0_nox);
   - platform: template
     name: "CO (estimate)"
+    id: co_est
     unit_of_measurement: "ppm"
     device_class: carbon_monoxide
     state_class: measurement
@@ -162,6 +167,7 @@ sensor:
       return 4.385f * powf(r, -1.179f);
   - platform: template
     name: "NO2 (estimate)"
+    id: no2_est
     unit_of_measurement: "ppm"  # no device_class: HA wants µg/m³ for NO2
     state_class: measurement
     accuracy_decimals: 3
@@ -177,14 +183,18 @@ sensor:
     update_interval: 5min
     pm_2_5:
       name: "PM2.5"
+      id: pm25
     pm_10_0:
       name: "PM10"
+      id: pm10
   - platform: aht10
     variant: AHT20
     temperature:
       name: "Temperature"
+      id: aht_temp
     humidity:
       name: "Humidity"
+      id: aht_hum
     update_interval: 60s
   - platform: bmp280_i2c
     address: 0x77  # 0x76 on some modules: check the I2C scan in the log
@@ -193,9 +203,28 @@ sensor:
       disabled_by_default: true  # AHT20's is the one to use
     pressure:
       name: "Pressure"
+      id: bmp_pressure
     update_interval: 60s
   - platform: uptime
     name: "Uptime"
   - platform: wifi_signal
     name: "WiFi signal"
     update_interval: 60s
+
+interval:
+# Push to Home Assistant webhook every minute, so HA gets data from any network
+# (HA's own ESPHome connection only works when HA can reach the board's LAN).
+# HA side: docs/ha-webhook.md. NaN goes out as null.
+  - interval: 60s
+    then:
+      - http_request.post:
+          url: !secret ha_webhook_esp32
+          capture_response: false
+          json: !lambda |-
+            root["pm2_5"] = id(pm25).state;
+            root["pm10"] = id(pm10).state;
+            root["co"] = id(co_est).state;
+            root["no2"] = id(no2_est).state;
+            root["temperature"] = id(aht_temp).state;
+            root["humidity"] = id(aht_hum).state;
+            root["pressure"] = id(bmp_pressure).state;

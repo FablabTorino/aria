@@ -141,6 +141,18 @@ interval:
   - interval: 145s
     then:
       - script.execute: send_env_data
+  # Push to Home Assistant webhook every minute, so HA gets data from any network
+  # (HA's own ESPHome connection only works when HA can reach the board's LAN).
+  # HA side: docs/ha-webhook.md. NaN goes out as null.
+  - interval: 60s
+    then:
+      - http_request.post:
+          url: !secret ha_webhook_scd40
+          capture_response: false
+          json: !lambda |-
+            root["co2"] = id(scd40_co2).state;
+            root["temperature"] = id(scd40_temperature).state;
+            root["humidity"] = id(scd40_humidity).state;
 
 script:
   - id: send_env_data

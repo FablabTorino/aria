@@ -37,6 +37,11 @@ wifi:
   ap:
     ap_timeout: 30s
 
+http_request:
+  useragent: esphome/device
+  verify_ssl: false
+  timeout: 10s
+
 web_server:
   port: 80
   version: 3
@@ -120,6 +125,17 @@ interval:
             uint16_t ppm = (buf[6] << 8) | buf[7];
             if (ppm > 0) id(c8_co2).publish_state(ppm);
           }
+
+  # Push to Home Assistant webhook every minute, so HA gets data from any network
+  # (HA's own ESPHome connection only works when HA can reach the board's LAN).
+  # HA side: docs/ha-webhook.md. NaN goes out as null.
+  - interval: 60s
+    then:
+      - http_request.post:
+          url: !secret ha_webhook_c8
+          capture_response: false
+          json: !lambda |-
+            root["co2"] = id(c8_co2).state;
 
 # --- sensor.community / openSenseMap uploads: disabled ---
 # To enable: register the board on both sites, add c8_sensor_community_id,
