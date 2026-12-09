@@ -1,0 +1,110 @@
+esphome:
+  name: esp32-sgp
+
+esp32:
+  board: nodemcu-32s
+  framework:
+    type: esp-idf
+
+# Enable logging
+logger:
+
+# Enable Home Assistant API
+api:
+  password: ""
+
+ota:
+  - platform: esphome
+    password: ""
+
+wifi:
+  networks:
+    - ssid: !secret home_wifi_ssid
+      password: !secret home_wifi_password
+    - ssid: !secret wifi_ssid
+      password: !secret wifi_password
+    - ssid: !secret toolbox_wifi_ssid
+      password: !secret toolbox_wifi_password
+
+  ap:
+    ap_timeout: 30s
+
+http_request:
+  useragent: esphome/device
+  timeout: 10s
+
+web_server:
+  port: 80
+  version: 3
+
+# Both sensors on the same bus: VIN -> 3V3, GND -> GND, SDA -> GPIO21,
+# SCL -> GPIO22. Addresses: SGP30 0x58, SGP41 0x59.
+i2c:
+  sda: GPIO21
+  scl: GPIO22
+  scan: true
+
+# No temperature/humidity sensor on this board, so neither SGP gets humidity
+# compensation: readings drift a little with humidity.
+sensor:
+  # GY-SGP30. Measures every 1 s (its baseline algorithm needs it); publishes a
+  # 30 s average. Baseline is saved to flash every hour and restored at boot.
+  # First 15 s after power-on it reports 400 ppm / 0 ppb; baseline needs ~12 h
+  # to settle on a fresh sensor.
+  - platform: sgp30
+    address: 0x58
+    update_interval: 1s
+    store_baseline: true
+    eco2:
+      name: "eCO2"
+      id: sgp30_eco2
+      accuracy_decimals: 0
+      filters:
+        - sliding_window_moving_average:
+            window_size: 30
+            send_every: 30
+    tvoc:
+      name: "TVOC"
+      id: sgp30_tvoc
+      accuracy_decimals: 0
+      filters:
+        - sliding_window_moving_average:
+            window_size: 30
+            send_every: 30
+    eco2_baseline:
+      name: "SGP30 eCO2 baseline"
+      disabled_by_default: true
+    tvoc_baseline:
+      name: "SGP30 TVOC baseline"
+      disabled_by_default: true
+  # SGP41: VOC index and NOx index (Sensirion gas index algorithm).
+  # 100 = this room's average VOC, >100 worse; NOx 1 = clean, >1 worse.
+  # Needs ~1 h (VOC) and up to ~6 h (NOx) after boot to give useful values.
+  - platform: sgp4x
+    address: 0x59
+    voc:
+      name: "VOC index"
+      id: sgp41_voc
+    nox:
+      name: "NOx index"
+      id: sgp41_nox
+  - platform: uptime
+    name: "Uptime"
+  - platform: wifi_signal
+    name: "WiFi signal"
+    update_interval: 60s
+
+interval:
+# Push to Home Assistant webhook every minute, so HA gets data from any network
+# (HA's own ESPHome connection only works when HA can reach the board's LAN).
+# HA side: docs/ha-webhook.md. NaN goes out as null.
+  - interval: 60s
+    then:
+      - http_request.post:
+          url: !secret ha_webhook_sgp
+          capture_response: false
+          json: !lambda |-
+            root["eco2"] = id(sgp30_eco2).state;
+            root["tvoc"] = id(sgp30_tvoc).state;
+            root["voc_index"] = id(sgp41_voc).state;
+            root["nox_index"] = id(sgp41_nox).state;

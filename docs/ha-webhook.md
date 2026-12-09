@@ -9,6 +9,7 @@ ogni scheda fa un `POST` JSON ogni 60 s a un webhook di HA:
 | `esp32-mics4514` | `ha_webhook_esp32` | `pm2_5`, `pm10`, `co`, `no2`, `temperature`, `humidity`, `pressure` |
 | `esp8266-scd40` | `ha_webhook_scd40` | `co2`, `temperature`, `humidity` |
 | `esp8266-c8` | `ha_webhook_c8` | `co2` |
+| `esp32-sgp` | `ha_webhook_sgp` | `eco2`, `tvoc`, `voc_index`, `nox_index` |
 
 Ogni segreto è l'URL completo `http://ha.38c.it:8123/api/webhook/<id>`.
 L'`<id>` fa da password: chi lo conosce può scrivere su quei sensori.
@@ -22,6 +23,7 @@ In `secrets.yaml` di HA, solo l'ultima parte dell'URL (l'`<id>`):
 aria_webhook_esp32: "aria-esp32-..."
 aria_webhook_scd40: "aria-scd40-..."
 aria_webhook_c8: "aria-c8-..."
+aria_webhook_sgp: "aria-sgp-..."
 ```
 
 In `configuration.yaml` (poi Strumenti per sviluppatori → YAML → Ricarica
@@ -125,6 +127,36 @@ template:
         state_class: measurement
         state: "{{ trigger.json.co2 | round(0) }}"
         availability: "{{ trigger.json.co2 is number }}"
+
+  - trigger:
+      - trigger: webhook
+        webhook_id: !secret aria_webhook_sgp
+        allowed_methods: [POST]
+        local_only: false
+    sensor:
+      - name: "Aria SGP eCO2"
+        unique_id: aria_sgp_eco2
+        unit_of_measurement: "ppm"
+        state_class: measurement
+        state: "{{ trigger.json.eco2 | round(0) }}"
+        availability: "{{ trigger.json.eco2 is number }}"
+      - name: "Aria SGP TVOC"
+        unique_id: aria_sgp_tvoc
+        unit_of_measurement: "ppb"
+        device_class: volatile_organic_compounds_parts
+        state_class: measurement
+        state: "{{ trigger.json.tvoc | round(0) }}"
+        availability: "{{ trigger.json.tvoc is number }}"
+      - name: "Aria SGP indice VOC"
+        unique_id: aria_sgp_voc_index
+        state_class: measurement
+        state: "{{ trigger.json.voc_index | round(0) }}"
+        availability: "{{ trigger.json.voc_index is number }}"
+      - name: "Aria SGP indice NOx"
+        unique_id: aria_sgp_nox_index
+        state_class: measurement
+        state: "{{ trigger.json.nox_index | round(0) }}"
+        availability: "{{ trigger.json.nox_index is number }}"
 ```
 
 Se il blocco `template:` esiste già in `configuration.yaml`, aggiungi questi

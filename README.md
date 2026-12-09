@@ -94,6 +94,27 @@ Attenzione al cablaggio:
 - Se una resistenza del partitore non arriva a GND il pin riceve fino a 5 V e la
   lettura supera i 5 V (ADC saturo): da correggere subito.
 
+## Cablaggio ESP32 SGP (`esp32-sgp.yaml`)
+
+NodeMCU-32S con GY-SGP30 (eCO2, TVOC) + SGP41 (indice VOC, indice NOx), tutti e
+due sullo stesso bus I2C.
+
+| Sensore | Pin sensore | ESP32 | Note |
+|---|---|---|---|
+| GY-SGP30 | VIN / GND | 3V3 / GND | indirizzo 0x58 |
+| GY-SGP30 | SDA / SCL | GPIO21 / GPIO22 | |
+| SGP41 | VIN / GND | 3V3 / GND | indirizzo 0x59 |
+| SGP41 | SDA / SCL | GPIO21 / GPIO22 | in parallelo all'SGP30 |
+
+- **SGP30**: eCO2 è stimato dai VOC, **non** è una misura di CO2 (per quella
+  serve un NDIR come SCD40 o C8). I primi 15 s dà 400 ppm / 0 ppb. La baseline
+  si salva in flash ogni ora; su un sensore nuovo servono ~12 h per stabilizzarla.
+- **SGP41**: indici relativi, non concentrazioni. VOC 100 = media recente della
+  stanza (>100 peggio), NOx 1 = pulito. Valori utili dopo ~1 h (VOC) e alcune ore
+  (NOx).
+- Nessun sensore di temperatura/umidità sulla scheda: niente compensazione
+  dell'umidità.
+
 ## Riferimenti
 
 - [ESPHome Web Server](https://esphome.io/components/web_server/) - componente web server per esporre i dati dei sensori
