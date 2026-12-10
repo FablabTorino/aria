@@ -106,6 +106,11 @@ due sullo stesso bus I2C.
 | SGP41 | VIN / GND | 3V3 / GND | indirizzo 0x59 |
 | SGP41 | SDA / SCL | GPIO21 / GPIO22 | in parallelo all'SGP30 |
 
+**GND dei sensori: non usare il pin accanto a 5V.** È CMD (pin della flash, vedi
+"Attenzione al cablaggio" sotto): la scheda va in loop con `flash read err` e
+l'I2C si blocca. Prova col tester: rispetto al guscio metallico dell'USB un vero
+GND dà 0 V, CMD dà 3.3 V.
+
 - **SGP30**: eCO2 è stimato dai VOC, **non** è una misura di CO2 (per quella
   serve un NDIR come SCD40 o C8). I primi 15 s dà 400 ppm / 0 ppb. La baseline
   si salva in flash ogni ora; su un sensore nuovo servono ~12 h per stabilizzarla.
