@@ -7,9 +7,40 @@ Scarica immagine esphome per docker
 
 `docker pull ghcr.io/esphome/esphome`
 
-Poi da questa cartella flasha l'esp32 con
+Poi da questa cartella flasha la scheda via USB con
 
-`docker run --rm --privileged -v "${PWD}":/config --device=/dev/ttyUSB0 -it ghcr.io/esphome/esphome run air-fablab.yaml`
+`docker run --rm --privileged -v "${PWD}":/config --device=/dev/ttyUSB0 -it ghcr.io/esphome/esphome run <scheda>.yaml --device /dev/ttyUSB0`
+
+Quando la scheda è già in rete basta l'aggiornamento via Wi-Fi (OTA), senza
+cavo né pulsanti:
+
+`docker run --rm --net=host -v "${PWD}":/config -it ghcr.io/esphome/esphome run <scheda>.yaml --device <ip-della-scheda>`
+
+Serve il flash via USB solo la prima volta o se la scheda non entra in Wi-Fi
+(per es. password cambiata in `secrets.yaml` dopo l'ultimo flash: nel log
+seriale `4-Way Handshake Timeout`, poi `Association Failed`).
+
+### Flash via USB: se resta su "Connecting……"
+
+Alcune schede (la NodeMCU-32S della MiCS-4514) non entrano da sole in modalità
+download. Mettercela a mano, mentre esptool è su "Connecting":
+
+1. tenere premuto **IO0** (il pulsante BOOT);
+2. premere e rilasciare **EN** (reset);
+3. rilasciare **IO0**.
+
+Se il flash si interrompe a metà (`The chip stopped responding`) o nel log del
+kernel compaiono errori USB (`urb status: -71`):
+
+- **scollegare il 5V dei sensori** (SDS011, MiCS-4514): ventola e riscaldatore
+  sottraggono corrente durante la scrittura della flash;
+- collegare la scheda **direttamente al portatile**, non a un hub, con un cavo
+  corto;
+- staccare e riattaccare il cavo USB, poi ripetere la sequenza IO0/EN.
+
+Un flash interrotto cancella l'inizio della flash: la scheda non si avvia più
+finché un flash non va a buon fine, ma la modalità download resta sempre
+disponibile, quindi basta ripetere.
 
 ## Cablaggio sensore SCD40 (`esp8266-scd40.yaml`)
 
