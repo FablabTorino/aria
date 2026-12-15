@@ -20,9 +20,59 @@ html, body {
 }
 
 #app {
+  position: relative;
   width: 390px;
   max-width: 100%;
   min-height: 100vh;
   margin: 0 auto;
   background: var(--bg);
 }
+
+.splash { display: block; width: 100%; height: 100vh; object-fit: cover; }
+
+.static-screen { padding-bottom: 64px; }
+.static-box { position: relative; }
+.static-screen img { display: block; width: 100%; height: auto; }
+.hotspot { position: absolute; display: block; background: transparent; }
+
+.tabbar {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 390px;
+  max-width: 100%;
+  height: 64px;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  background: #fff;
+  border-top: 1px solid var(--border);
+  z-index: 10;
+}
+.tabbar a {
+  color: #b5b5b5;
+  text-decoration: none;
+  font-size: 13px;
+  padding: 8px 4px 6px;
+  border-bottom: 2px solid transparent;
+}
+.tabbar a.active { color: var(--text); border-bottom-color: var(--text); }
+
+.placeholder { margin: 0; padding: 80px 24px; font-weight: 500; }
+
+.forget-token {
+  position: absolute;
+  bottom: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 12px;
+  color: #888;
+  z-index: 5;
+}
+
+.token-prompt { display: flex; flex-direction: column; gap: 16px; padding: 120px 24px; }
+.token-prompt h1 { margin: 0; font-weight: 500; }
+.token-prompt p { margin: 0; color: #555; }
+.token-prompt input { padding: 12px; border: 1px solid var(--border); border-radius: 12px; font: inherit; }
+.token-prompt button { padding: 12px; border: 0; border-radius: 999px; background: var(--blue); color: #fff; font: inherit; }
