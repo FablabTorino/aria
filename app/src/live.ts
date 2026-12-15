@@ -36,8 +36,12 @@ export function startLive(
     const readings = readingsFrom(states, checkedAt);
     onUpdate({ readings, status: airStatus(readings), error, checkedAt });
   };
+  const onVisible = () => {
+    if (typeof document !== 'undefined' && document.visibilityState === 'visible') void tick();
+  };
   const stop = () => {
     stopped = true;
+    if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onVisible);
     if (timer !== undefined) clearIv(timer);
     timer = undefined;
   };
@@ -60,6 +64,7 @@ export function startLive(
     }
   };
 
+  if (typeof document !== 'undefined') document.addEventListener('visibilitychange', onVisible);
   timer = setIv(() => void tick(), POLL_MS);
   void tick();
   return stop;

@@ -43,3 +43,4 @@ To change the token: Profile -> "Forget token", or clear the site data.
 - The token travels in clear until HA has HTTPS.
 - Files in `www/` are public, but they contain no secrets. The token is stored
   only in the browser (`localStorage`, key `airo.haToken`).
+- On iOS, an app added to the Home Screen has its own storage, so it asks for the token once more on first launch from the icon.

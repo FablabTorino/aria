@@ -61,4 +61,45 @@ describe('startLive', () => {
     await flush();
     expect(s.updates).toHaveLength(0);
   });
+  it('turns a rejected or aborted fetch into a network error and keeps polling', async () => {
+    const fresh = [
+      { entity_id: 'sensor.aria_co2', state: '604', last_reported: '2026-12-15T12:00:00Z', last_updated: '2026-12-15T12:00:00Z' },
+    ];
+    const s = setup((f) => f.mockResolvedValueOnce(fresh));
+    await flush();
+    s.fetchStates.mockRejectedValueOnce(new DOMException('The operation timed out.', 'TimeoutError'));
+    s.advance(POLL_MS);
+    s.tick();
+    await flush();
+    expect(s.updates[1].error).toBe('network');
+    s.fetchStates.mockResolvedValueOnce(fresh);
+    s.tick();
+    await flush();
+    expect(s.updates[2].error).toBeNull();
+  });
+  it('ticks immediately when the page becomes visible, unless in flight', async () => {
+    const listeners: Record<string, () => void> = {};
+    const doc = {
+      visibilityState: 'visible',
+      addEventListener: vi.fn((n: string, cb: () => void) => (listeners[n] = cb)),
+      removeEventListener: vi.fn((n: string) => delete listeners[n]),
+    };
+    (globalThis as any).document = doc;
+    try {
+      const s = setup((f) => f.mockResolvedValue([]));
+      await flush();
+      expect(s.fetchStates).toHaveBeenCalledTimes(1);
+      listeners.visibilitychange();
+      await flush();
+      expect(s.fetchStates).toHaveBeenCalledTimes(2);
+      doc.visibilityState = 'hidden';
+      listeners.visibilitychange();
+      await flush();
+      expect(s.fetchStates).toHaveBeenCalledTimes(2);
+      s.stop();
+      expect(doc.removeEventListener).toHaveBeenCalledWith('visibilitychange', expect.any(Function));
+    } finally {
+      delete (globalThis as any).document;
+    }
+  });
 });

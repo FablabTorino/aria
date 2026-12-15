@@ -64,6 +64,43 @@ describe('readingsFrom board freshness', () => {
   });
 });
 
+describe('board freshness over every board entity', () => {
+  const stMs = (id: string, state: string, ageMs: number): HaState => {
+    const t = new Date(now.getTime() - ageMs).toISOString();
+    return { entity_id: id, state, last_reported: t, last_updated: t };
+  };
+  it('takes freshness from pm10 alone', () => {
+    const r = readingsFrom([st('sensor.aria_co2', '431', 600), st('sensor.aria_pm10', '3', 20)], now);
+    expect(r.co2.stale).toBe(false);
+    expect(r.co2.value).toBe(431);
+  });
+  it('takes freshness from eco2 alone', () => {
+    const r = readingsFrom([st('sensor.aria_co2', '431', 600), st('sensor.aria_eco2', '400', 20)], now);
+    expect(r.co2.stale).toBe(false);
+  });
+  it('ignores other boards sharing the aria_ prefix', () => {
+    const r = readingsFrom([st('sensor.aria_co2', '431', 600), st('sensor.aria_esp32_uptime', '1', 5), st('sensor.aria_scd40_co2', '9', 5)], now);
+    expect(r.co2.stale).toBe(true);
+  });
+  it('a missing entity is stale while the board is fresh', () => {
+    const r = readingsFrom([st('sensor.aria_co2', '431', 10)], now);
+    expect(r.tvoc.stale).toBe(true);
+    expect(r.tvoc.value).toBeNull();
+    expect(r.co2.stale).toBe(false);
+  });
+  it('is stale when every timestamp is invalid', () => {
+    const bad = (id: string): HaState => ({ entity_id: id, state: '5', last_reported: 'garbage', last_updated: 'nope' });
+    const r = readingsFrom([bad('sensor.aria_co2'), bad('sensor.aria_pm10')], now);
+    expect(r.co2.stale).toBe(true);
+    expect(r.co2.value).toBeNull();
+    expect(r.co2.reportedAt).toBeNull();
+  });
+  it('exactly 180 s is fresh, 180 001 ms is stale', () => {
+    expect(readingsFrom([stMs('sensor.aria_co2', '431', 180_000)], now).co2.stale).toBe(false);
+    expect(readingsFrom([stMs('sensor.aria_co2', '431', 180_001)], now).co2.stale).toBe(true);
+  });
+});
+
 describe('airStatus', () => {
   it('co2 999 is fair', () => {
     const s = airStatus(all({ co2: '999' }));

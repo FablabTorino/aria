@@ -50,7 +50,7 @@ export function barChart(
 }
 
 /** 24 h polyline with a pill at the latest value. */
-export function trendChart(series: { t: Date; v: number }[], color: string): SVGSVGElement {
+export function trendChart(series: { t: Date; v: number }[], color: string, now: Date): SVGSVGElement {
   const H = 150;
   const padX = 8;
   const top = 44;
@@ -63,13 +63,13 @@ export function trendChart(series: { t: Date; v: number }[], color: string): SVG
   }
   if (series.length === 0) return svg;
 
-  const t1 = series[series.length - 1].t.getTime();
-  const t0 = t1 - 24 * 3600_000;
+  const t1 = now.getTime();
+  const t0 = Math.max(t1 - 24 * 3600_000, series[0].t.getTime());
   const vs = series.map((p) => p.v);
   const lo = Math.min(...vs);
   const hi = Math.max(...vs);
   const span = hi - lo || 1;
-  const x = (t: Date) => padX + ((t.getTime() - t0) / (t1 - t0)) * (W - 2 * padX - 40);
+  const x = (t: Date) => padX + ((t.getTime() - t0) / (t1 - t0 || 1)) * (W - 2 * padX - 40);
   const y = (v: number) => (hi === lo ? (top + bottom) / 2 : bottom - ((v - lo) / span) * (bottom - top));
 
   const pts = series.map((p) => `${x(p.t).toFixed(1)},${y(p.v).toFixed(1)}`);

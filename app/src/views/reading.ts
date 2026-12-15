@@ -61,6 +61,8 @@ export const reading: View = (root, params) => {
   root.append(page, tabbar('home'));
 
   let live: number | null = null;
+  let gotLive = false;
+  let offline = false;
   let points: Point[] = [];
   let histOk = true;
 
@@ -73,7 +75,7 @@ export const reading: View = (root, params) => {
 
   const renderHistory = (now: Date) => {
     const s = summary(points, now, def);
-    const today = live ?? s.current;
+    const today = gotLive ? live : s.current;
     chartBox.replaceChildren(barChart(hourlyBars(points, now, 5), def.color, def.threshold));
     const row = (label: string, v: number | null) => {
       const r = el('div', 'reading-row');
@@ -83,7 +85,7 @@ export const reading: View = (root, params) => {
     rows.replaceChildren(row('Today', today), row('Best', s.best), row('Average', s.average));
 
     const series = trendSeries(points, now);
-    const chart = trendChart(series, def.color);
+    const chart = trendChart(series, def.color, now);
     trendBox.replaceChildren(chart);
     if (series.length) {
       const latest = series[series.length - 1].v;
@@ -94,7 +96,7 @@ export const reading: View = (root, params) => {
       pill.style.left = `${lx}%`;
       trendBox.append(pill);
     }
-    note.textContent = histOk ? '' : 'history unavailable';
+    note.textContent = offline ? 'Sensor offline' : histOk ? '' : 'history unavailable';
   };
 
   const chartLastX = (chart: SVGSVGElement): number => {
@@ -128,7 +130,9 @@ export const reading: View = (root, params) => {
       showTokenPrompt(AUTH_MSG);
       return;
     }
+    gotLive = true;
     live = s.readings[key].value;
+    offline = s.error !== null || s.readings[key].stale;
     renderTop();
     renderHistory(s.checkedAt);
   });

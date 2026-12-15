@@ -3,7 +3,6 @@ import '@fontsource/inter/500.css'
 import './styles.css'
 import { startRouter, type View } from './router'
 import { getToken, clearToken } from './ha'
-import { tabbar } from './ui/tabbar'
 import { home } from './views/home'
 import { device } from './views/device'
 import { reading } from './views/reading'
@@ -11,14 +10,6 @@ import { staticScreen } from './views/staticScreen'
 import { showTokenPrompt } from './views/tokenPrompt'
 
 const root = document.querySelector<HTMLDivElement>('#app')!
-
-// Placeholders until Tasks 6-8 replace them.
-const placeholder = (title: string, tab: 'home' | null): View => (el) => {
-  const h = document.createElement('h1')
-  h.className = 'placeholder'
-  h.textContent = title
-  el.append(h, tabbar(tab))
-}
 
 const D = './design/'
 // Fractions of each PNG (390 px wide). Profile icon: top-right on map/discover.

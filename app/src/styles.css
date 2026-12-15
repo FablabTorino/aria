@@ -234,6 +234,7 @@ html, body {
 .device-air-note { margin: 0 0 12px; font-size: 11px; color: #8a8a8a; }
 .device-chip { padding: 6px 16px; border-radius: 999px; background: var(--lime); font-size: 12px; font-weight: 500; }
 .device-chip.warn { background: var(--lavender); }
+.device-chip.none { background: #e0e0e0; }
 .device-sec { display: flex; justify-content: space-between; margin-top: 12px; font-size: 12px; letter-spacing: 0.02em; }
 .device-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .device-tile { padding: 16px; border: 1px solid var(--border); border-radius: 16px; background: var(--card); color: var(--text); text-decoration: none; }

@@ -17,7 +17,10 @@ export function clearToken(): void {
 
 async function getJson(url: string, fetchFn: typeof fetch): Promise<unknown> {
   const token = getToken();
-  const res = await fetchFn(url, token ? { headers: { Authorization: `Bearer ${token}` } } : {});
+  const res = await fetchFn(url, {
+    ...(token ? { headers: { Authorization: `Bearer ${token}` } } : {}),
+    signal: AbortSignal.timeout(10_000),
+  });
   if (res.status === 401) {
     clearToken();
     throw new AuthError('Unauthorized');

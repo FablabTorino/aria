@@ -75,8 +75,8 @@ describe('summary', () => {
   it('empty', () => {
     expect(summary([], now, READINGS.co2)).toEqual({ current: null, best: null, average: null });
   });
-  it('best ignores points older than 24h', () => {
-    const s = summary([p(d(8, 0, 13), 100), p(d(12), 800)], now, READINGS.co2);
+  it('best ignores points that stopped holding before 24h ago', () => {
+    const s = summary([p(d(8, 0, 13), 100), p(d(9, 0, 13), null), p(d(12), 800)], now, READINGS.co2);
     expect(s.best).toBe(800);
   });
 });
@@ -84,7 +84,25 @@ describe('summary', () => {
 describe('trendSeries', () => {
   it('drops nulls and old points', () => {
     const now = d(12, 30);
-    const out = trendSeries([p(d(8, 0, 13), 1), p(d(9), null), p(d(10), 2), p(d(12), 3)], now);
+    const out = trendSeries([p(d(8, 0, 13), 1), p(d(9, 0, 13), null), p(d(9), null), p(d(10), 2), p(d(12), 3)], now);
     expect(out.map((x) => x.v)).toEqual([2, 3]);
+  });
+  it('carries the last point before the window in, clamped to window start', () => {
+    const now = d(12, 30);
+    const lo = new Date(now.getTime() - 24 * 3600_000);
+    const out = trendSeries([p(new Date(lo.getTime() - 3600_000), 7), p(d(10), 9)], now);
+    expect(out.map((x) => x.v)).toEqual([7, 9]);
+    expect(out[0].t.getTime()).toBe(lo.getTime());
+  });
+  it('keeps a steady sensor whose only point is the window-start state', () => {
+    const now = d(12, 30);
+    const out = trendSeries([p(new Date(now.getTime() - 24 * 3600_000 - 500), 5)], now);
+    expect(out).toHaveLength(1);
+    expect(summary([p(new Date(now.getTime() - 24 * 3600_000 - 500), 5)], now, READINGS.co2).best).toBe(5);
+  });
+  it('does not carry a null point', () => {
+    const now = d(12, 30);
+    const out = trendSeries([p(new Date(now.getTime() - 25 * 3600_000), null), p(d(10), 2)], now);
+    expect(out.map((x) => x.v)).toEqual([2]);
   });
 });

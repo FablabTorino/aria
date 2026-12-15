@@ -1,7 +1,7 @@
 import type { View } from '../router';
 import { startLive, type LiveSnapshot } from '../live';
 import { formatValue } from '../quality';
-import { CARD_KEYS, READINGS, type ReadingKey } from '../sensors';
+import { READINGS, type ReadingKey } from '../sensors';
 import { ICON, el, newestReportedAt } from '../ui/dom';
 import { tabbar } from '../ui/tabbar';
 import { showTokenPrompt } from './tokenPrompt';
@@ -49,12 +49,16 @@ function render(page: HTMLElement, s: LiveSnapshot) {
 
   const newest = newestReportedAt(s.readings);
   const mins = newest ? Math.max(0, Math.round((s.checkedAt.getTime() - newest.getTime()) / 60000)) : null;
-  const good = s.status.level === 'good';
 
   const air = el('section', 'device-air');
   air.append(el('div', 'device-img'));
   const info = el('div', 'device-air-info');
-  const chip = el('span', 'device-chip' + (good ? '' : ' warn'), good ? 'SAFE TO PRINT' : 'AIR THE ROOM');
+  const lvl = s.status.level;
+  const chip = el(
+    'span',
+    'device-chip' + (lvl === 'good' ? '' : lvl === 'unknown' ? ' none' : ' warn'),
+    lvl === 'good' ? 'SAFE TO PRINT' : lvl === 'unknown' ? 'NO DATA' : 'AIR THE ROOM',
+  );
   info.append(
     el('p', 'device-air-label', 'AIR NOW'),
     el('h2', 'device-air-word', s.status.title.replace(/ air$/, '')),

@@ -41,6 +41,11 @@ describe('ha client', () => {
     await expect(p).rejects.toThrow(Error);
     await p.catch((e) => expect(e).not.toBeInstanceOf(AuthError));
   });
+  it('passes an abort signal to fetch', async () => {
+    const f = vi.fn(async () => resp(200));
+    await fetchStates(f as any);
+    expect((f.mock.calls[0] as any[])[1].signal).toBeInstanceOf(AbortSignal);
+  });
   it('clearToken removes it', () => {
     setToken('a');
     clearToken();

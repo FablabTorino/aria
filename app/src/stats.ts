@@ -60,10 +60,18 @@ export function trendSeries(points: Point[], now: Date): { t: Date; v: number }[
   const lo = now.getTime() - DAY_MS;
   const hi = now.getTime();
   const out: { t: Date; v: number }[] = [];
+  // Carry the last state before the window in, clamped to its start.
+  let before: Point | null = null;
   for (const p of points) {
     const t = p.t.getTime();
-    if (p.v !== null && t >= lo && t <= hi) out.push({ t: p.t, v: p.v });
+    if (t < lo) before = p;
+    else if (t <= hi && p.v !== null) {
+      if (before && before.v !== null && out.length === 0) out.push({ t: new Date(lo), v: before.v });
+      before = null;
+      out.push({ t: p.t, v: p.v });
+    }
   }
+  if (out.length === 0 && before && before.v !== null) out.push({ t: new Date(lo), v: before.v });
   return out;
 }
 

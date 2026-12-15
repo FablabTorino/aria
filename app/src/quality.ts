@@ -1,4 +1,4 @@
-import { READINGS, type ReadingDef, type ReadingKey } from './sensors';
+import { BOARD_ENTITY_IDS, READINGS, type ReadingDef, type ReadingKey } from './sensors';
 
 export const STALE_MS = 180_000;
 
@@ -47,8 +47,8 @@ export function readingsFrom(states: HaState[], now: Date): Record<ReadingKey, R
   // HA only advances last_reported on these sensors when the value changes,
   // so freshness is the newest report across the whole board.
   let boardReportedAt: Date | null = null;
-  for (const def of Object.values(READINGS)) {
-    const s = byId.get(def.entityId);
+  for (const id of BOARD_ENTITY_IDS) {
+    const s = byId.get(id);
     if (!s) continue;
     const t = new Date(s.last_reported ?? s.last_updated);
     if (!Number.isNaN(t.getTime()) && (!boardReportedAt || t > boardReportedAt)) boardReportedAt = t;

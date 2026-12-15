@@ -20,4 +20,15 @@ export const READINGS: Record<ReadingKey, ReadingDef> = {
   temperature: { key: 'temperature', entityId: 'sensor.aria_temperatura', label: 'Temp', unit: '°C', color: '#a9abfe', threshold: null, decimals: 0, better: 'target', target: 21 },
 };
 
+/** Exact ids the Airò board posts. Other boards share the `sensor.aria_` prefix, so no prefix matching. */
+export const BOARD_ENTITY_IDS: string[] = [
+  'sensor.aria_pm2_5',
+  'sensor.aria_pm10',
+  'sensor.aria_co2',
+  'sensor.aria_temperatura',
+  'sensor.aria_umidita',
+  'sensor.aria_eco2',
+  'sensor.aria_tvoc',
+];
+
 export const CARD_KEYS: ReadingKey[] = ['pm2_5', 'tvoc', 'co2', 'humidity'];
