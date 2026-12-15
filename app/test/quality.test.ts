@@ -46,6 +46,24 @@ describe('toReading', () => {
   });
 });
 
+describe('readingsFrom board freshness', () => {
+  it('judges freshness by the newest report across the board', () => {
+    const r = readingsFrom([st('sensor.aria_pm2_5', '16.6', 300), st('sensor.aria_co2', '431', 30)], now);
+    expect(r.pm2_5.value).toBe(16.6);
+    expect(r.pm2_5.stale).toBe(false);
+    expect(r.pm2_5.reportedAt).toEqual(new Date(ago(30)));
+  });
+  it('marks everything stale when the whole board is silent', () => {
+    const r = all({}, 240);
+    expect(Object.values(r).every((x) => x.stale)).toBe(true);
+    expect(airStatus(r).level).toBe('unknown');
+  });
+  it('keeps non-numeric states null even when the board is fresh', () => {
+    const r = readingsFrom([st('sensor.aria_pm2_5', 'unavailable', 10), st('sensor.aria_co2', '431', 10)], now);
+    expect(r.pm2_5.value).toBeNull();
+  });
+});
+
 describe('airStatus', () => {
   it('co2 999 is fair', () => {
     const s = airStatus(all({ co2: '999' }));

@@ -23,9 +23,17 @@ export interface Status {
   advice: string;
 }
 
-export function toReading(def: ReadingDef, s: HaState | undefined, now: Date): Reading {
+export function toReading(
+  def: ReadingDef,
+  s: HaState | undefined,
+  now: Date,
+  boardReportedAt?: Date | null,
+): Reading {
   if (!s) return { key: def.key, value: null, reportedAt: null, stale: true };
-  const reportedAt = new Date(s.last_reported ?? s.last_updated);
+  const reportedAt =
+    boardReportedAt !== undefined
+      ? (boardReportedAt ?? new Date(NaN))
+      : new Date(s.last_reported ?? s.last_updated);
   const age = now.getTime() - reportedAt.getTime();
   const stale = Number.isNaN(age) || age > STALE_MS;
   const n = s.state.trim() === '' ? NaN : Number(s.state);
@@ -35,8 +43,18 @@ export function toReading(def: ReadingDef, s: HaState | undefined, now: Date): R
 
 export function readingsFrom(states: HaState[], now: Date): Record<ReadingKey, Reading> {
   const out = {} as Record<ReadingKey, Reading>;
+  const byId = new Map(states.map((s) => [s.entity_id, s]));
+  // HA only advances last_reported on these sensors when the value changes,
+  // so freshness is the newest report across the whole board.
+  let boardReportedAt: Date | null = null;
   for (const def of Object.values(READINGS)) {
-    out[def.key] = toReading(def, states.find((s) => s.entity_id === def.entityId), now);
+    const s = byId.get(def.entityId);
+    if (!s) continue;
+    const t = new Date(s.last_reported ?? s.last_updated);
+    if (!Number.isNaN(t.getTime()) && (!boardReportedAt || t > boardReportedAt)) boardReportedAt = t;
+  }
+  for (const def of Object.values(READINGS)) {
+    out[def.key] = toReading(def, byId.get(def.entityId), now, boardReportedAt);
   }
   return out;
 }
