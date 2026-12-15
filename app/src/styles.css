@@ -178,3 +178,43 @@ html, body {
 
 .bar { height: 4px; border-radius: 2px; background: var(--border); overflow: hidden; }
 .bar-fill { height: 100%; border-radius: 2px; }
+
+/* ===== Reading (Task 7) ===== */
+.reading { padding: 64px 24px 88px; display: flex; flex-direction: column; gap: 12px; }
+.reading-topbar { display: flex; justify-content: space-between; margin-bottom: 14px; }
+.reading-card {
+  padding: 18px 16px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--card);
+}
+.reading-title { margin: 0; text-align: center; font-size: 12px; font-weight: 400; letter-spacing: 0.02em; }
+.reading-title.left { text-align: left; }
+.reading-chart { position: relative; margin-top: 16px; }
+.chart { display: block; width: 100%; height: auto; overflow: visible; }
+.chart-axis { stroke: var(--border); stroke-width: 1; }
+.chart-threshold, .chart-grid, .chart-cursor { stroke: #9a9a9a; stroke-width: 1; stroke-dasharray: 4 4; }
+.chart-grid { stroke: #cfcfcf; }
+.chart-label { font-size: 14px; fill: #000; }
+.reading-rows { margin-top: 4px; }
+.reading-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 16px 0 14px;
+  font-size: 14px;
+  border-bottom: 1px solid #d8d8d8;
+}
+.reading-row:last-child { border-bottom: 0; padding-bottom: 4px; }
+.reading-row-val { color: #55557a; }
+.reading-chart.trend { margin-top: 8px; }
+.reading-pill {
+  position: absolute;
+  top: 18px;
+  transform: translateX(-120%);
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 500;
+}
+.reading-note { margin: 4px 0 0; font-size: 12px; color: #8a8a8a; text-align: center; }
+.reading-note:empty { display: none; }
