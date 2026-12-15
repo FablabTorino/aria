@@ -11,6 +11,40 @@ Poi da questa cartella flasha l'esp32 con
 
 `docker run --rm --privileged -v "${PWD}":/config --device=/dev/ttyUSB0 -it ghcr.io/esphome/esphome run air-fablab.yaml`
 
+## Cablaggio sensore SCD40 (`esp8266-scd40.yaml`)
+
+NodeMCU v2 (ESP8266) + Sensirion SCD40 (CO2 NDIR fotoacustico, più temperatura e
+umidità) su I2C.
+
+| Sensore | Pin sensore | NodeMCU | Note |
+|---|---|---|---|
+| SCD40 | VCC / GND | 3V3 / G | alimentazione non indicata nel YAML: da verificare sulla scheda |
+| SCD40 | SDA / SCL | D2 (GPIO4) / D1 (GPIO5) | indirizzo 0x62 |
+
+LED allarme CO2, collegati al contrario rispetto al C8 (3V3 → resistenza →
+anodo, catodo → pin): il pin assorbe corrente, il LED si accende con pin a LOW.
+Così D3 (GPIO0, pin di boot) resta alto all'avvio.
+
+| LED | NodeMCU | Soglia |
+|---|---|---|
+| LED 1 | D3 (GPIO0) | ≥ 1000 ppm |
+| LED 2 | D5 (GPIO14) | ≥ 1500 ppm (si aggiunge al LED 1) |
+
+LED blu sulla scheda (D4): **fisso** = Wi-Fi connesso e lettura CO2 negli ultimi
+3 minuti; **lampeggia** = in avvio, senza Wi-Fi o sensore bloccato. L'SCD40
+legge ogni 60 s.
+
+- **Calibrazione**: tenere il sensore 3+ minuti all'aperto (all'ombra, senza
+  nessuno che ci respiri vicino), poi premere **"Calibrate CO2 to 430 ppm
+  (outdoor air)"** nella pagina web.
+- **Pagina web**: CO2 a tutto schermo (`web/co2.js`); il link "details" apre
+  l'interfaccia standard di ESPHome.
+- **Upload attivi**: sensor.community ogni 145 s (CO2, temperatura, umidità) e
+  openSenseMap (CO2). Segreti: `sensor_community_id`, `open_sensor_box_id`,
+  `open_sensor_id`, `opensense_token`. Webhook Home Assistant ogni 60 s
+  (`ha_webhook_scd40`, vedi `docs/ha-webhook.md`).
+- Diagnostica in pagina: motivo dell'ultimo riavvio, uptime, heap libero.
+
 ## Cablaggio sensore CO2-C8 (`esp8266-c8.yaml`)
 
 NodeMCU v3 LoLin (ESP8266) + sensore NDIR "CO2-C8 V4" (case argentato, stesso
