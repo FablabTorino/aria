@@ -49,3 +49,8 @@ else {
   if (!welcomed() && (location.hash === '' || location.hash === '#/')) location.replace('#/welcome')
   startRouter(root, routes)
 }
+
+// Installable as an app (Add to Home Screen opens without the browser bar).
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  void navigator.serviceWorker.register('./sw.js').catch(() => {})
+}

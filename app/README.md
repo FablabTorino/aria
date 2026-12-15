@@ -54,7 +54,11 @@ serves it, calling HA directly; add `http://localhost:4173` to
 
 ## First open on the phone
 
-Paste the token in the prompt, then use Add to Home Screen. The first launch
+Paste the token in the prompt, then add it to the home screen (Safari: Share ->
+Add to Home Screen; Chrome: menu -> Add to Home screen / Install app). It opens
+full screen, without the browser bar (`public/manifest.webmanifest`, `display:
+standalone`). `public/sw.js` only makes it installable: it caches nothing, so a
+new deploy shows up on the next launch. The first launch
 shows the mock onboarding (Login / Register -> Connect your Airò); Profile ->
 Log out shows it again.
 

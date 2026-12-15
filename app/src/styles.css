@@ -7,6 +7,8 @@
   --lime: #cffe4e;
   --blue: #4157ff;
   --pink: #ec5eff;
+  /* Tab bar, plus the home indicator when installed on iPhone. */
+  --tab-h: calc(64px + env(safe-area-inset-bottom));
 }
 
 * { box-sizing: border-box; }
@@ -41,7 +43,7 @@ a { color: inherit; }
   transform: translateX(-50%);
   width: 390px;
   max-width: 100%;
-  height: 64px;
+  height: var(--tab-h);
   padding-bottom: env(safe-area-inset-bottom);
   display: flex;
   justify-content: center;
@@ -186,7 +188,7 @@ a { color: inherit; }
 
 /* ===== Map ===== */
 .map-screen { position: relative; height: 100dvh; overflow: hidden; }
-.map-box { position: absolute; inset: 0 0 64px; background: #eee; }
+.map-box { position: absolute; inset: 0 0 var(--tab-h); background: #eee; }
 .map-top { position: absolute; top: 56px; left: 0; right: 0; z-index: 500; }
 .map-search-row { display: flex; padding: 0 20px; }
 .map-search {
@@ -199,7 +201,7 @@ a { color: inherit; }
 .map-cats { display: flex; gap: 8px; overflow-x: auto; padding: 12px 20px; scrollbar-width: none; }
 .map-cat { flex: none; padding: 6px 12px; border: 0; border-radius: 999px; background: var(--lime); font-size: 12px; cursor: pointer; }
 .map-cat.off { background: #fff; }
-.map-locate { position: absolute; right: 20px; bottom: 88px; width: 44px; height: 44px; z-index: 500; box-shadow: 0 1px 6px rgba(0,0,0,.12); }
+.map-locate { position: absolute; right: 20px; bottom: calc(var(--tab-h) + 24px); width: 44px; height: 44px; z-index: 500; box-shadow: 0 1px 6px rgba(0,0,0,.12); }
 .star-pin { display: flex !important; align-items: center; gap: 6px; width: auto !important; white-space: nowrap; filter: none; }
 .star-pin span { font-size: 12px; letter-spacing: 0.02em; color: #000; text-shadow: 0 0 3px #fff, 0 0 3px #fff; }
 .leaflet-container { font: inherit; background: #eee; }
@@ -221,7 +223,7 @@ a { color: inherit; }
 .place-pill { position: absolute; top: 56px; left: 20px; right: 20px; z-index: 500; display: flex; align-items: center; justify-content: space-between; padding: 6px 6px 6px 16px; border-radius: 999px; background: #fff; box-shadow: 0 1px 6px rgba(0,0,0,.12); font-size: 12px; letter-spacing: 0.02em; }
 .place-pill .home-icon { border: 0; }
 .place-sheet {
-  position: absolute; left: 0; right: 0; bottom: 64px; height: 46%; z-index: 600;
+  position: absolute; left: 0; right: 0; bottom: var(--tab-h); height: 46%; z-index: 600;
   display: block; padding: 10px 20px 0; border-radius: 22px 22px 0 0; background: var(--bg);
   box-shadow: 0 -2px 12px rgba(0,0,0,.08); text-decoration: none; color: var(--text); overflow: hidden;
 }
@@ -302,7 +304,7 @@ a { color: inherit; }
 .home-up { visibility: hidden; }
 .home-topbar.scrolled .home-up { visibility: visible; }
 
-.home-field { position: relative; height: calc(100dvh - 64px); min-height: 480px; overflow: hidden; }
+.home-field { position: relative; height: calc(100dvh - var(--tab-h)); min-height: 480px; overflow: hidden; }
 .home-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .home-header { position: absolute; top: 70px; left: 24px; right: 72px; }
 .home-place { margin: 0; font-size: 20px; font-weight: 500; letter-spacing: -0.01em; line-height: 1.2; }
