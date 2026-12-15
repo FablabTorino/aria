@@ -149,6 +149,8 @@ interval:
       - http_request.post:
           url: !secret ha_webhook_scd40
           capture_response: false
+          request_headers:
+            Content-Type: "application/json"
           json: !lambda |-
             root["co2"] = id(scd40_co2).state;
             root["temperature"] = id(scd40_temperature).state;

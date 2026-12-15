@@ -220,6 +220,8 @@ interval:
       - http_request.post:
           url: !secret ha_webhook_esp32
           capture_response: false
+          request_headers:
+            Content-Type: "application/json"
           json: !lambda |-
             root["pm2_5"] = id(pm25).state;
             root["pm10"] = id(pm10).state;

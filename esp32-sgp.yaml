@@ -103,6 +103,8 @@ interval:
       - http_request.post:
           url: !secret ha_webhook_sgp
           capture_response: false
+          request_headers:
+            Content-Type: "application/json"
           json: !lambda |-
             root["eco2"] = id(sgp30_eco2).state;
             root["tvoc"] = id(sgp30_tvoc).state;

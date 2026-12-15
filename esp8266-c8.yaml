@@ -134,6 +134,8 @@ interval:
       - http_request.post:
           url: !secret ha_webhook_c8
           capture_response: false
+          request_headers:
+            Content-Type: "application/json"
           json: !lambda |-
             root["co2"] = id(c8_co2).state;
 
