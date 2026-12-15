@@ -39,48 +39,48 @@ template:
         allowed_methods: [POST]
         local_only: false
     sensor:
-      - name: "Aria ESP32 PM2.5"
+      - name: "ESP32 PM2.5"
         unique_id: aria_esp32_pm2_5
         unit_of_measurement: "µg/m³"
         device_class: pm25
         state_class: measurement
         state: "{{ trigger.json.pm2_5 }}"
         availability: "{{ trigger.json.pm2_5 is number }}"
-      - name: "Aria ESP32 PM10"
+      - name: "ESP32 PM10"
         unique_id: aria_esp32_pm10
         unit_of_measurement: "µg/m³"
         device_class: pm10
         state_class: measurement
         state: "{{ trigger.json.pm10 }}"
         availability: "{{ trigger.json.pm10 is number }}"
-      - name: "Aria ESP32 CO (stima)"
+      - name: "ESP32 CO (stima)"
         unique_id: aria_esp32_co
         unit_of_measurement: "ppm"
         device_class: carbon_monoxide
         state_class: measurement
         state: "{{ trigger.json.co | round(1) }}"
         availability: "{{ trigger.json.co is number }}"
-      - name: "Aria ESP32 NO2 (stima)"
+      - name: "ESP32 NO2 (stima)"
         unique_id: aria_esp32_no2
         unit_of_measurement: "ppm"
         state_class: measurement
         state: "{{ trigger.json.no2 | round(3) }}"
         availability: "{{ trigger.json.no2 is number }}"
-      - name: "Aria ESP32 Temperatura"
+      - name: "ESP32 Temperatura"
         unique_id: aria_esp32_temperature
         unit_of_measurement: "°C"
         device_class: temperature
         state_class: measurement
         state: "{{ trigger.json.temperature | round(1) }}"
         availability: "{{ trigger.json.temperature is number }}"
-      - name: "Aria ESP32 Umidità"
+      - name: "ESP32 Umidità"
         unique_id: aria_esp32_humidity
         unit_of_measurement: "%"
         device_class: humidity
         state_class: measurement
         state: "{{ trigger.json.humidity | round(1) }}"
         availability: "{{ trigger.json.humidity is number }}"
-      - name: "Aria ESP32 Pressione"
+      - name: "ESP32 Pressione"
         unique_id: aria_esp32_pressure
         unit_of_measurement: "hPa"
         device_class: atmospheric_pressure
@@ -94,21 +94,21 @@ template:
         allowed_methods: [POST]
         local_only: false
     sensor:
-      - name: "Aria SCD40 CO2"
+      - name: "SCD40 CO2"
         unique_id: aria_scd40_co2
         unit_of_measurement: "ppm"
         device_class: carbon_dioxide
         state_class: measurement
         state: "{{ trigger.json.co2 | round(0) }}"
         availability: "{{ trigger.json.co2 is number }}"
-      - name: "Aria SCD40 Temperatura"
+      - name: "SCD40 Temperatura"
         unique_id: aria_scd40_temperature
         unit_of_measurement: "°C"
         device_class: temperature
         state_class: measurement
         state: "{{ trigger.json.temperature | round(1) }}"
         availability: "{{ trigger.json.temperature is number }}"
-      - name: "Aria SCD40 Umidità"
+      - name: "SCD40 Umidità"
         unique_id: aria_scd40_humidity
         unit_of_measurement: "%"
         device_class: humidity
@@ -122,7 +122,7 @@ template:
         allowed_methods: [POST]
         local_only: false
     sensor:
-      - name: "Aria C8 CO2"
+      - name: "C8 CO2"
         unique_id: aria_c8_co2
         unit_of_measurement: "ppm"
         device_class: carbon_dioxide
@@ -136,25 +136,25 @@ template:
         allowed_methods: [POST]
         local_only: false
     sensor:
-      - name: "Aria SGP eCO2"
+      - name: "SGP eCO2"
         unique_id: aria_sgp_eco2
         unit_of_measurement: "ppm"
         state_class: measurement
         state: "{{ trigger.json.eco2 | round(0) }}"
         availability: "{{ trigger.json.eco2 is number }}"
-      - name: "Aria SGP TVOC"
+      - name: "SGP TVOC"
         unique_id: aria_sgp_tvoc
         unit_of_measurement: "ppb"
         device_class: volatile_organic_compounds_parts
         state_class: measurement
         state: "{{ trigger.json.tvoc | round(0) }}"
         availability: "{{ trigger.json.tvoc is number }}"
-      - name: "Aria SGP indice VOC"
+      - name: "SGP indice VOC"
         unique_id: aria_sgp_voc_index
         state_class: measurement
         state: "{{ trigger.json.voc_index | round(0) }}"
         availability: "{{ trigger.json.voc_index is number }}"
-      - name: "Aria SGP indice NOx"
+      - name: "SGP indice NOx"
         unique_id: aria_sgp_nox_index
         state_class: measurement
         state: "{{ trigger.json.nox_index | round(0) }}"
@@ -228,5 +228,5 @@ curl -X POST -H 'Content-Type: application/json' -d '{"co2": 500}' \
   http://ha.38c.it:8123/api/webhook/<id-c8>
 ```
 
-Il sensore "Aria C8 CO2" deve passare a 500 ppm (poi la scheda lo sovrascrive
+Il sensore "C8 CO2" deve passare a 500 ppm (poi la scheda lo sovrascrive
 entro un minuto).
