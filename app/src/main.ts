@@ -4,6 +4,7 @@ import './styles.css'
 import { startRouter, type View } from './router'
 import { getToken, clearToken } from './ha'
 import { tabbar } from './ui/tabbar'
+import { home } from './views/home'
 import { staticScreen } from './views/staticScreen'
 import { showTokenPrompt } from './views/tokenPrompt'
 
@@ -45,7 +46,7 @@ const profile: View = (el, p) => {
 
 // Easy to edit: route table.
 const routes: Record<string, View> = {
-  '/': placeholder('Home', 'home'),
+  '/': home,
   '/reading/:key': placeholder('Reading', null),
   '/device': placeholder('Device', null),
   '/profile': profile,
