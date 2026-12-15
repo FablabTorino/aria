@@ -218,3 +218,32 @@ html, body {
 }
 .reading-note { margin: 4px 0 0; font-size: 12px; color: #8a8a8a; text-align: center; }
 .reading-note:empty { display: none; }
+
+/* ===== Device (Task 8) ===== */
+.device { padding: 64px 24px 88px; display: flex; flex-direction: column; gap: 12px; }
+.device-topbar { display: flex; justify-content: space-between; margin-bottom: 14px; }
+.device-title { margin: 0; font-size: 32px; font-weight: 400; letter-spacing: -0.01em; }
+.device-sub { margin: 8px 0 14px; font-size: 12px; color: #8a8a8a; display: flex; align-items: center; gap: 6px; }
+.device-online { width: 8px; height: 8px; border-radius: 50%; background: var(--lime); }
+.device-online.off { background: #b5b5b5; }
+.device-air { display: flex; gap: 16px; padding: 18px 16px; border: 1px solid var(--border); border-radius: 16px; background: var(--card); }
+.device-img { flex: none; width: 96px; align-self: stretch; min-height: 120px; border-radius: 16px; background: var(--lavender); opacity: 0.5; }
+.device-air-info { display: flex; flex-direction: column; align-items: flex-start; }
+.device-air-label { margin: 0; font-size: 12px; }
+.device-air-word { margin: 4px 0 6px; font-size: 32px; font-weight: 400; }
+.device-air-note { margin: 0 0 12px; font-size: 11px; color: #8a8a8a; }
+.device-chip { padding: 6px 16px; border-radius: 999px; background: var(--lime); font-size: 12px; font-weight: 500; }
+.device-chip.warn { background: var(--lavender); }
+.device-sec { display: flex; justify-content: space-between; margin-top: 12px; font-size: 12px; letter-spacing: 0.02em; }
+.device-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.device-tile { padding: 16px; border: 1px solid var(--border); border-radius: 16px; background: var(--card); color: var(--text); text-decoration: none; }
+.device-tile-head { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+.device-tile .home-num { font-size: 28px; }
+.device-tile .home-value { gap: 6px; margin: 14px 0 0; }
+.device-tile .home-unit { font-size: 14px; }
+.device-modules { padding: 4px 16px; border: 1px solid var(--border); border-radius: 16px; background: var(--card); }
+.device-module { display: block; padding: 14px 0; color: var(--text); text-decoration: none; }
+.device-module-top { display: flex; justify-content: space-between; font-size: 12px; }
+.device-module-name { display: flex; align-items: center; gap: 8px; }
+.device-module-spec { margin: 4px 0 8px 20px; font-size: 11px; color: #8a8a8a; }
+.device-module .bar { margin-left: 20px; height: 6px; border-radius: 3px; }

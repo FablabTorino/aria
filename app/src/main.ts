@@ -5,6 +5,7 @@ import { startRouter, type View } from './router'
 import { getToken, clearToken } from './ha'
 import { tabbar } from './ui/tabbar'
 import { home } from './views/home'
+import { device } from './views/device'
 import { reading } from './views/reading'
 import { staticScreen } from './views/staticScreen'
 import { showTokenPrompt } from './views/tokenPrompt'
@@ -49,7 +50,7 @@ const profile: View = (el, p) => {
 const routes: Record<string, View> = {
   '/': home,
   '/reading/:key': reading,
-  '/device': placeholder('Device', null),
+  '/device': device,
   '/profile': profile,
   '/sensor-info': staticScreen(D + 'sensor-info.png', [
     { x: 0.06, y: 0.0447, w: 0.09, h: 0.0223, href: '#/device' },
