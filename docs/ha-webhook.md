@@ -12,9 +12,9 @@ ogni scheda fa un `POST` JSON ogni 60 s a un webhook di HA:
 | `esp32-sgp` | `ha_webhook_sgp` | `eco2`, `tvoc`, `voc_index`, `nox_index` |
 | `esp32-aria` | `ha_webhook_aria` | `pm2_5`, `pm10`, `co2`, `temperature`, `humidity`, `eco2`, `tvoc` |
 
-Ogni segreto è l'URL completo `http://ha.38c.it:8123/api/webhook/<id>`.
+Ogni segreto è l'URL completo `https://ha.38c.it/api/webhook/<id>`.
 L'`<id>` fa da password: chi lo conosce può scrivere su quei sensori.
-Il traffico è HTTP in chiaro. Valori non disponibili arrivano come `null`.
+Valori non disponibili arrivano come `null`.
 
 ## Lato Home Assistant
 
@@ -225,7 +225,7 @@ Senza la scheda, dal computer:
 
 ```sh
 curl -X POST -H 'Content-Type: application/json' -d '{"co2": 500}' \
-  http://ha.38c.it:8123/api/webhook/<id-c8>
+  https://ha.38c.it/api/webhook/<id-c8>
 ```
 
 Il sensore "C8 CO2" deve passare a 500 ppm (poi la scheda lo sovrascrive
