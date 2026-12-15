@@ -45,8 +45,6 @@ http_request:
 web_server:
   port: 80
   version: 3
-  js_include: web/co2.js  # same big CO2 page as the SCD40 board
-  js_url: ""
 
 # http_request:
 #   useragent: esphome/device

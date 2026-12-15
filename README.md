@@ -27,7 +27,6 @@ mandano i dati a Home Assistant, più l'app web Airò (`app/`).
 
 Altri file:
 
-- `web/co2.js`: pagina web con la CO2 a tutto schermo (schede SCD40 e C8).
 - `docs/ha-webhook.md`: ricevere i dati in Home Assistant da qualsiasi rete.
 - `app/`: app web Airò, vedi [`app/README.md`](app/README.md).
 
@@ -179,9 +178,8 @@ LED blu sulla scheda (D4): **fisso** = Wi-Fi connesso e lettura CO2 negli ultimi
 - **Calibrazione**: tenere il sensore 3+ minuti all'aperto (all'ombra, senza
   nessuno che ci respiri vicino), poi premere **"Calibrate CO2 to 430 ppm
   (outdoor air)"** nella pagina web.
-- **Pagina web**: CO2 a tutto schermo (`web/co2.js`); il link "details" apre
-  l'interfaccia standard di ESPHome. In pagina anche motivo dell'ultimo
-  riavvio, uptime, heap libero.
+- **Pagina web**: interfaccia standard di ESPHome; in pagina anche motivo
+  dell'ultimo riavvio, uptime, heap libero.
 - **Upload**: sensor.community ogni 145 s (CO2, temperatura, umidità),
   openSenseMap (CO2), webhook Home Assistant ogni 60 s (`ha_webhook_scd40`).
 
@@ -219,7 +217,6 @@ LED allarme CO2 (anodo al pin, catodo → resistenza 220–330 Ω → GND):
 ### Note
 
 - **Valore**: media degli ultimi 60 s.
-- **Pagina web**: la stessa CO2 a tutto schermo della SCD40 (`web/co2.js`).
 - **Upload**: webhook Home Assistant ogni 60 s (`ha_webhook_c8`).
   sensor.community e openSenseMap disattivati (commentati in fondo al YAML):
   per attivarli servono i segreti `c8_*` (vedi [Segreti](#segreti)).
