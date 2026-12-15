@@ -41,16 +41,18 @@ export function timeWeightedMean(points: Point[], from: Date, to: Date): number 
   return weight > 0 ? sum / weight : null;
 }
 
-export function hourlyBars(points: Point[], now: Date, hours = 5): { hour: number; value: number | null }[] {
+/** `hours` hourly means, oldest first. `offset` moves the window that many hours back. */
+export function hourlyBars(points: Point[], now: Date, hours = 5, offset = 0): { hour: number; value: number | null }[] {
   const out: { hour: number; value: number | null }[] = [];
   const cur = new Date(now);
   cur.setMinutes(0, 0, 0);
+  cur.setHours(cur.getHours() - offset);
   for (let k = hours - 1; k >= 0; k--) {
     const start = new Date(cur);
     start.setHours(start.getHours() - k);
     let end = new Date(start);
     end.setHours(end.getHours() + 1);
-    if (k === 0) end = now;
+    if (k === 0 && offset === 0) end = now;
     out.push({ hour: start.getHours(), value: timeWeightedMean(points, start, end) });
   }
   return out;

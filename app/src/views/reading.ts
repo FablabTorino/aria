@@ -1,16 +1,21 @@
 import type { View } from '../router';
 import { AuthError, fetchHistory } from '../ha';
-import { startLive } from '../live';
 import { formatValue } from '../quality';
 import { CARD_KEYS, READINGS, type ReadingKey } from '../sensors';
 import { hourlyBars, summary, trendSeries, type Point } from '../stats';
+import { moduleById, type ModuleId } from '../modules';
 import { barChart, trendChart } from '../ui/charts';
 import { readingBar } from '../ui/readingBar';
 import { ICON, el } from '../ui/dom';
+import { backLink, profileLink, topbar } from '../ui/kit';
 import { showTokenPrompt } from './tokenPrompt';
+import { AUTH_MSG, watchLive } from './watch';
 
 const HISTORY_MS = 5 * 60_000;
-const AUTH_MSG = 'Token rejected by Home Assistant. Paste a new one.';
+const BARS = 5;
+// History covers 24 h: windows of 5 bars going back up to 20 h.
+const MAX_OFFSET = 15;
+const MODULE_OF: Record<ReadingKey, ModuleId> = { pm2_5: 'sds011', co2: 'scd40', humidity: 'scd40', temperature: 'scd40', tvoc: 'sgp30' };
 
 export const reading: View = (root, params) => {
   const key = params.key as ReadingKey;
@@ -21,16 +26,6 @@ export const reading: View = (root, params) => {
   const def = READINGS[key];
 
   const page = el('div', 'reading');
-  const topbar = el('div', 'reading-topbar');
-  const back = el('a', 'home-icon');
-  back.href = '#/';
-  back.setAttribute('aria-label', 'Back');
-  back.innerHTML = ICON.back;
-  const profile = el('a', 'home-icon');
-  profile.href = '#/device';
-  profile.setAttribute('aria-label', 'My device');
-  profile.innerHTML = ICON.profile;
-  topbar.append(back, profile);
 
   // Top card (live).
   const top = el('div', 'reading-card');
@@ -44,7 +39,23 @@ export const reading: View = (root, params) => {
 
   // Statistics card.
   const stats = el('div', 'reading-card');
-  stats.append(el('h2', 'reading-title', 'STATISTICS'));
+  let offset = 0;
+  const arrowBtn = (icon: string, label: string, step: number) => {
+    const b = el('button', 'reading-nav');
+    b.type = 'button';
+    b.setAttribute('aria-label', label);
+    b.innerHTML = icon;
+    b.addEventListener('click', () => {
+      offset = Math.min(MAX_OFFSET, Math.max(0, offset + step));
+      renderHistory(lastNow);
+    });
+    return b;
+  };
+  const older = arrowBtn(ICON.back, 'Earlier hours', BARS);
+  const newer = arrowBtn(ICON.arrow, 'Later hours', -BARS);
+  const statsHead = el('div', 'reading-stats-head');
+  statsHead.append(older, el('h2', 'reading-title', 'STATISTICS'), newer);
+  stats.append(statsHead);
   const chartBox = el('div', 'reading-chart');
   const rows = el('div', 'reading-rows');
   stats.append(chartBox, rows);
@@ -54,9 +65,17 @@ export const reading: View = (root, params) => {
   trend.append(el('h2', 'reading-title left', 'OVERALL TREND'));
   const trendBox = el('div', 'reading-chart trend');
   const note = el('p', 'reading-note');
-  trend.append(trendBox, note);
+  const trendRows = el('div', 'reading-rows');
+  trend.append(trendBox, note, trendRows);
 
-  page.append(topbar, top, stats, trend);
+  const mod = moduleById(MODULE_OF[key])!;
+  const recal = el('a', 'card recal');
+  recal.href = `#/sensor/${mod.id}`;
+  const recalIcon = el('span', 'recal-icon');
+  recalIcon.innerHTML = ICON.recal;
+  recal.append(recalIcon, el('span', 'recal-label', 'RECALIBRATION'), el('span', 'recal-val', mod.usage.recalibration));
+
+  page.append(topbar(backLink('#/'), profileLink()), top, stats, trend, recal);
   root.append(page);
 
   let live: number | null = null;
@@ -64,6 +83,7 @@ export const reading: View = (root, params) => {
   let offline = false;
   let points: Point[] = [];
   let histOk = true;
+  let lastNow = new Date();
 
   const unit = (v: string) => (v === '—' ? v : `${v} ${def.unit}`);
 
@@ -73,15 +93,29 @@ export const reading: View = (root, params) => {
   };
 
   const renderHistory = (now: Date) => {
+    lastNow = now;
     const s = summary(points, now, def);
     const today = gotLive ? live : s.current;
-    chartBox.replaceChildren(barChart(hourlyBars(points, now, 5), def.color, def.threshold));
+    const bars = hourlyBars(points, now, BARS, offset);
+    chartBox.replaceChildren(barChart(bars, def.color, def.threshold));
+    older.disabled = offset >= MAX_OFFSET;
+    newer.disabled = offset === 0;
     const row = (label: string, v: number | null) => {
       const r = el('div', 'reading-row');
       r.append(el('span', undefined, label), el('span', 'reading-row-val', unit(formatValue(def, v))));
       return r;
     };
-    rows.replaceChildren(row('Today', today), row('Best', s.best), row('Average', s.average));
+    // Statistics: the hours on screen. Trend: the whole 24 h.
+    const vals = bars.map((b) => b.value).filter((v): v is number => v !== null);
+    const tg = def.target;
+    const winBest = !vals.length
+      ? null
+      : def.better === 'target' && tg !== undefined
+        ? vals.reduce((a, b) => (Math.abs(b - tg) < Math.abs(a - tg) ? b : a))
+        : Math.min(...vals);
+    const winAvg = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
+    rows.replaceChildren(row('Today', today), row('Best', winBest), row('Average', winAvg));
+    trendRows.replaceChildren(row('Today', today), row('Best', s.best), row('Average', s.average));
 
     const series = trendSeries(points, now);
     const chart = trendChart(series, def.color, now);
@@ -124,11 +158,7 @@ export const reading: View = (root, params) => {
   renderHistory(new Date());
   void loadHistory();
   const timer = setInterval(() => void loadHistory(), HISTORY_MS);
-  const stop = startLive((s) => {
-    if (s.error === 'auth') {
-      showTokenPrompt(AUTH_MSG);
-      return;
-    }
+  const stop = watchLive((s) => {
     gotLive = true;
     live = s.readings[key].value;
     offline = s.error !== null || s.readings[key].stale;

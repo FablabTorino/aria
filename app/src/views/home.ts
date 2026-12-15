@@ -1,11 +1,14 @@
 import type { View } from '../router';
-import { startLive, type LiveSnapshot } from '../live';
+import type { LiveSnapshot } from '../live';
 import { formatValue } from '../quality';
 import { CARD_KEYS, READINGS } from '../sensors';
 import { createDotField } from '../ui/dotField';
 import { bar, readingBar } from '../ui/readingBar';
 import { ICON, el, newestReportedAt } from '../ui/dom';
-import { showTokenPrompt } from './tokenPrompt';
+import { watchLive } from './watch';
+
+// "Optimal": what the field looks like in clean air.
+const OPTIMAL = { status: { level: 'good', ratio: 0 }, readings: {} } as unknown as LiveSnapshot;
 
 function card(href: string, head: HTMLElement[], body: HTMLElement[]): HTMLAnchorElement {
   const a = el('a', 'home-card');
@@ -60,8 +63,8 @@ export const home: View = (root) => {
   upBtn.innerHTML = ICON.up;
   upBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
   const profile = el('a', 'home-icon home-profile');
-  profile.href = '#/device';
-  profile.setAttribute('aria-label', 'My device');
+  profile.href = '#/profile';
+  profile.setAttribute('aria-label', 'Profile');
   profile.innerHTML = ICON.profile;
   topbar.append(upBtn, profile);
 
@@ -71,7 +74,20 @@ export const home: View = (root) => {
   const header = el('header', 'home-header');
   header.append(el('h1', 'home-place', 'FabLab, 3D room'), el('p', 'home-station', 'Station 1'));
   const chips = el('div', 'home-chips');
-  chips.append(el('span', 'home-chip active', 'Now'), el('span', 'home-chip', 'Optimal'));
+  let optimal = false;
+  let last: LiveSnapshot | null = null;
+  const chipBtns = ['Now', 'Optimal'].map((label, i) => {
+    const b = el('button', 'home-chip' + (i === 0 ? ' active' : ''), label);
+    b.type = 'button';
+    b.addEventListener('click', () => {
+      optimal = i === 1;
+      chipBtns.forEach((x, j) => x.classList.toggle('active', j === i));
+      if (optimal) dots.update(OPTIMAL);
+      else if (last) dots.update(last);
+    });
+    return b;
+  });
+  chips.append(...chipBtns);
   header.append(chips);
   const details = el('section', 'home-details');
   const hint = el('button', 'home-scroll');
@@ -93,12 +109,9 @@ export const home: View = (root) => {
   window.addEventListener('scroll', onScroll, { passive: true });
 
   const dots = createDotField(canvas);
-  const stop = startLive((s) => {
-    if (s.error === 'auth') {
-      showTokenPrompt('Token rejected by Home Assistant. Paste a new one.');
-      return;
-    }
-    dots.update(s);
+  const stop = watchLive((s) => {
+    last = s;
+    if (!optimal) dots.update(s);
     renderDetails(details, s);
   });
 

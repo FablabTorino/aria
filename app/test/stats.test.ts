@@ -58,6 +58,12 @@ describe('hourlyBars', () => {
     const bars = hourlyBars([p(d(10, 30), 400)], d(12, 30), 3);
     expect(bars.map((b) => b.value)).toEqual([400, 400, 400]);
   });
+  it('offset shifts the window back by whole hours, last slot a full hour', () => {
+    const pts = [p(d(5), 100), p(d(6, 30), 300), p(d(7), 500), p(d(12, 5), 700)];
+    const bars = hourlyBars(pts, d(12, 30), 3, 5);
+    expect(bars.map((b) => b.hour)).toEqual([5, 6, 7]);
+    expect(bars.map((b) => b.value)).toEqual([100, 200, 500]);
+  });
 });
 
 describe('summary', () => {

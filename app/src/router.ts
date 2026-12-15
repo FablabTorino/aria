@@ -1,6 +1,12 @@
 export type View = (root: HTMLElement, params: Record<string, string>) => (() => void) | void;
 
 let cleanup: (() => void) | void;
+let renders = 0;
+
+/** True once the user has moved inside the app, so history.back() stays in it. */
+export function hasInAppHistory(): boolean {
+  return renders > 1;
+}
 
 export function stopCurrentView(): void {
   if (cleanup) cleanup();
@@ -34,6 +40,7 @@ export function startRouter(root: HTMLElement, routes: Record<string, View>): vo
       stopCurrentView();
       root.replaceChildren();
       window.scrollTo(0, 0);
+      renders++;
       cleanup = routes[pattern](root, params);
       return;
     }

@@ -1,146 +1,160 @@
 import type { View } from '../router';
-import { startLive, type LiveSnapshot } from '../live';
+import type { LiveSnapshot } from '../live';
 import { formatValue } from '../quality';
 import { READINGS, type ReadingKey } from '../sensors';
+import { MODULES } from '../modules';
+import { bar } from '../ui/readingBar';
 import { ICON, el, newestReportedAt } from '../ui/dom';
-import { showTokenPrompt } from './tokenPrompt';
-import { clearToken } from '../ha';
+import { backLink, button, card, list, page, pageTitle, row, secLabel, segmented, toast, toggle, topbar } from '../ui/kit';
+import { watchLive } from './watch';
 
-const AUTH_MSG = 'Token rejected by Home Assistant. Paste a new one.';
+const SWATCHES = ['var(--lime)', 'var(--blue)', 'var(--lavender)', 'var(--pink)'];
 
-const link = (href: string, cls: string) => {
-  const a = el('a', cls);
+function tile(href: string, key: ReadingKey, label: string, color: string): { a: HTMLAnchorElement; value: HTMLElement } {
+  const a = el('a', 'device-tile');
   a.href = href;
-  return a;
-};
-
-function forgetToken(): HTMLElement {
-  const a = link('#/device', 'forget-token');
-  a.textContent = 'Forget token';
-  a.addEventListener('click', (e) => {
-    e.preventDefault();
-    clearToken();
-    location.reload();
-  });
-  return a;
-}
-
-const MODULES = [
-  { name: 'Particle module', spec: 'SDS011 · PM2.5, PM10', color: 'var(--blue)', fill: 70, life: '2 Y' },
-  { name: 'CO₂ module', spec: 'SCD40 · CO₂, temp, RH', color: 'var(--lavender)', fill: 70, life: '' },
-  { name: 'Gas module', spec: 'SGP30 · TVOC, eCO₂', color: 'var(--pink)', fill: 70, life: '' },
-];
-
-function tile(href: string, key: ReadingKey, label: string, color: string, value: HTMLElement) {
-  const a = link(href, 'device-tile');
   const head = el('div', 'device-tile-head');
   const dot = el('span', 'home-dot');
   dot.style.background = color;
   head.append(dot, el('span', undefined, label));
+  const value = el('div', 'home-value');
   a.append(head, value);
   a.dataset.key = key;
-  return a;
+  return { a, value };
 }
 
-function val(num: string, unit: string) {
-  const v = el('div', 'home-value');
-  v.append(el('span', 'home-num', num), el('span', 'home-unit', unit));
-  return v;
-}
+export const device: View = (root) => {
+  const p = page('device');
 
-function render(page: HTMLElement, s: LiveSnapshot) {
-  const offline = s.error !== null || s.status.level === 'unknown';
-  const header = el('header', 'device-header');
-  header.append(el('h1', 'device-title', 'My device'));
-  const sub = el('p', 'device-sub');
-  const dot = el('span', 'device-online');
-  if (offline) dot.classList.add('off');
-  sub.append(dot, offline ? 'Offline' : 'Online · Wi-Fi “Fablab” · Airò #1');
-  header.append(sub);
+  // Header and "Air now": live.
+  const sub = el('p', 'page-sub device-sub');
+  const onlineDot = el('span', 'device-online');
+  const subText = el('span', undefined, '…');
+  sub.append(onlineDot, subText);
+  const head = pageTitle('My device');
+  head.append(sub);
 
-  const newest = newestReportedAt(s.readings);
-  const mins = newest ? Math.max(0, Math.round((s.checkedAt.getTime() - newest.getTime()) / 60000)) : null;
-
-  const air = el('section', 'device-air');
+  const air = card('device-air');
   air.append(el('div', 'device-img'));
   const info = el('div', 'device-air-info');
-  const lvl = s.status.level;
-  const chip = el(
-    'span',
-    'device-chip' + (lvl === 'good' ? '' : lvl === 'unknown' ? ' none' : ' warn'),
-    lvl === 'good' ? 'SAFE TO PRINT' : lvl === 'unknown' ? 'NO DATA' : 'AIR THE ROOM',
-  );
-  info.append(
-    el('p', 'device-air-label', 'AIR NOW'),
-    el('h2', 'device-air-word', s.status.title.replace(/ air$/, '')),
-    el('p', 'device-air-note', `Index from PM2.5, VOC, CO₂ · updated ${mins === null ? '—' : mins + ' min ago'}`),
-    chip,
-  );
+  const word = el('h2', 'device-air-word', '—');
+  const note = el('p', 'device-air-note');
+  const chip = el('span', 'device-chip none', '…');
+  info.append(el('p', 'device-air-label', 'AIR NOW'), word, note, chip, el('p', 'device-air-print', 'Last print: ventilated in 12 min'));
   air.append(info);
 
+  // Live readings: the board's real sensors (CO₂ where the design has formaldehyde).
+  const seeHistory = el('a', undefined, 'SEE HISTORY');
+  seeHistory.href = '#/reading/pm2_5';
   const tiles = (['pm2_5', 'tvoc', 'co2'] as const).map((k) => {
     const d = READINGS[k];
-    return tile(`#/reading/${k}`, k, d.label, d.color, val(formatValue(d, s.readings[k].value), d.unit));
+    return { key: k, ...tile(`#/reading/${k}`, k, d.label, d.color) };
   });
-  const t = READINGS.temperature;
-  const h = READINGS.humidity;
-  const th = el('div', 'home-value');
-  th.append(
-    el('span', 'home-num', `${formatValue(t, s.readings.temperature.value)}°`),
-    el('span', 'home-num', '·'),
-    el('span', 'home-num', formatValue(h, s.readings.humidity.value)),
-    el('span', 'home-unit', h.unit),
-  );
+  const th = tile('#/reading/humidity', 'humidity', 'TEMP · HUMIDITY', 'var(--lavender)');
   const grid = el('div', 'device-grid');
-  grid.append(...tiles, tile('#/reading/humidity', 'humidity', 'TEMP · HUMIDITY', 'var(--lime)', th));
+  grid.append(...tiles.map((t) => t.a), th.a);
 
-  const sec = (label: string, right?: string) => {
-    const r = el('div', 'device-sec');
-    r.append(el('span', undefined, label));
-    if (right) r.append(el('span', undefined, right));
-    return r;
-  };
-
-  const mods = el('div', 'device-modules');
+  // Modules (mock life left), each opens its sensor info.
+  const mods = card('device-modules');
   for (const m of MODULES) {
-    const row = el('div', 'device-module');
+    const r = el('a', 'device-module');
+    r.href = `#/sensor/${m.id}`;
     const top = el('div', 'device-module-top');
     const name = el('span', 'device-module-name');
     const d = el('span', 'home-dot');
     d.style.background = m.color;
     name.append(d, m.name.toUpperCase());
-    top.append(name, el('span', undefined, m.life));
-    const track = el('div', 'bar');
-    const fill = el('div', 'bar-fill');
-    fill.style.width = m.fill + '%';
-    fill.style.background = m.color;
-    track.append(fill);
-    row.append(top, el('p', 'device-module-spec', m.spec), track);
-    mods.append(row);
+    top.append(name, el('span', undefined, m.lifeLabel));
+    r.append(top, el('p', 'device-module-spec', m.spec), bar(m.lifeLeft, m.color));
+    mods.append(r);
   }
+  const replace = button('REPLACE PARTICLE MODULE', 'outline');
+  replace.classList.add('wide');
+  mods.append(replace);
 
-  page.replaceChildren(
-    ...[page.querySelector('.device-topbar')!, header, air, sec('LIVE READINGS'), grid, sec('MODULES', 'END OF LIFE'), mods],
-  );
-}
-
-export const device: View = (root) => {
-  const page = el('div', 'device');
-  const topbar = el('div', 'device-topbar');
-  const back = link('#/', 'home-icon');
-  back.setAttribute('aria-label', 'Back');
-  back.innerHTML = ICON.back;
-  topbar.append(back);
-  page.append(topbar);
-  root.append(page);
-  if (!import.meta.env.DEV) root.append(forgetToken());
-
-  const stop = startLive((s) => {
-    if (s.error === 'auth') {
-      showTokenPrompt(AUTH_MSG);
-      return;
-    }
-    render(page, s);
+  // Mock settings.
+  const colors = card('device-colors');
+  colors.append(el('p', 'card-label', 'ASSOCIATED COLOR'));
+  const swatches = el('div', 'swatches');
+  const sw = SWATCHES.map((c, i) => {
+    const b = el('button', 'swatch' + (i === 0 ? ' active' : ''));
+    b.type = 'button';
+    b.style.background = c;
+    b.setAttribute('aria-label', `Colour ${i + 1}`);
+    b.addEventListener('click', () => sw.forEach((x) => x.classList.toggle('active', x === b)));
+    return b;
   });
-  return stop;
+  const picker = el('button', 'swatch picker');
+  picker.type = 'button';
+  picker.setAttribute('aria-label', 'Pick a colour');
+  picker.innerHTML = ICON.dropper;
+  picker.addEventListener('click', () => toast());
+  swatches.append(...sw, picker);
+  colors.append(swatches);
+
+  const share = card('device-share');
+  share.append(row('SHARE ON PUBLIC MAP', { sub: 'Your readings help map the air in public places.', right: toggle(true, 'Share on public map'), arrow: false }));
+
+  const remove = el('a', 'link-under', 'REMOVE DEVICE');
+  remove.href = '#';
+  remove.addEventListener('click', (e) => {
+    e.preventDefault();
+    toast();
+  });
+
+  p.append(
+    topbar(backLink('#/profile'), null),
+    head,
+    air,
+    secLabel('LIVE READINGS', seeHistory),
+    grid,
+    secLabel('MODULES', 'END OF LIFE'),
+    mods,
+    colors,
+    secLabel('HOW YOU USE IT'),
+    segmented(['AT HOME', 'ON THE GO'], 0),
+    share,
+    secLabel('DEVICE'),
+    list(
+      row('WI-FI', { value: 'Fablab' }),
+      row('FIRMWARE', { value: 'v1.2 · up to date' }),
+      row('CALIBRATION', { value: '3 days ago' }),
+      row('NAME', { value: 'Airò #1' }),
+    ),
+    remove,
+  );
+  root.append(p);
+
+  const val = (box: HTMLElement, num: string, unit: string) =>
+    box.replaceChildren(el('span', 'home-num', num), el('span', 'home-unit', unit));
+
+  const render = (s: LiveSnapshot) => {
+    const offline = s.error !== null || s.status.level === 'unknown';
+    onlineDot.classList.toggle('off', offline);
+    subText.textContent = offline ? 'Offline · Airò #1' : 'Online · Wi-Fi “Fablab” · Airò #1';
+
+    const newest = newestReportedAt(s.readings);
+    const mins = newest ? Math.max(0, Math.round((s.checkedAt.getTime() - newest.getTime()) / 60000)) : null;
+    const lvl = s.status.level;
+    word.textContent = s.status.title.replace(/ air$/, '');
+    const index = lvl === 'unknown' ? '—' : String(Math.round(s.status.ratio * 100));
+    note.textContent = `Index ${index}/100 · ${mins === null ? '—' : mins + ' min ago'}`;
+    chip.className = 'device-chip' + (lvl === 'good' ? '' : lvl === 'unknown' ? ' none' : ' warn');
+    chip.textContent = lvl === 'good' ? 'SAFE TO PRINT' : lvl === 'unknown' ? 'NO DATA' : 'AIR THE ROOM';
+
+    for (const t of tiles) {
+      const d = READINGS[t.key];
+      val(t.value, formatValue(d, s.readings[t.key].value), d.unit);
+    }
+    const tv = READINGS.temperature;
+    const hv = READINGS.humidity;
+    th.value.replaceChildren(
+      el('span', 'home-num', `${formatValue(tv, s.readings.temperature.value)}°`),
+      el('span', 'home-num', '·'),
+      el('span', 'home-num', formatValue(hv, s.readings.humidity.value)),
+      el('span', 'home-unit', hv.unit),
+    );
+  };
+
+  return watchLive(render);
 };

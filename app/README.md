@@ -1,6 +1,18 @@
 # Airò web app (prototype)
 
-Single-board air quality app for Home Assistant (`sensor.aria_*`).
+Mock app for one air quality board in Home Assistant (`sensor.aria_*`).
+
+Live from HA: home, reading detail, My device, sensor info (status, last
+reading), the first device in the profile, the place sheet on the map. Everything
+else is a clickable mock: onboarding, profile, notifications, map and search,
+Discover, survey. Controls there keep their state only while the screen is open;
+dead ends say "Not in this prototype".
+
+The mockups' sensors (PMS5003, ENS160 + AHT20, ZE08-CH2O) are replaced by the
+board's real ones: SDS011, SCD40, SGP30 (CO₂ where the design shows formaldehyde).
+Module life, running time and recalibration are mock values (`src/modules.ts`).
+
+The map uses OpenStreetMap tiles, greyed in CSS.
 
 ## Setup
 
@@ -42,9 +54,12 @@ serves it, calling HA directly; add `http://localhost:4173` to
 
 ## First open on the phone
 
-Paste the token in the prompt, then use Add to Home Screen.
+Paste the token in the prompt, then use Add to Home Screen. The first launch
+shows the mock onboarding (Login / Register -> Connect your Airò); Profile ->
+Log out shows it again.
 
-To change the token: My device (top-right icon) -> "Forget token", or clear the site data.
+To change the token: Profile (top-right icon) -> "Forget Home Assistant token",
+or clear the site data.
 
 ## Caveats
 
