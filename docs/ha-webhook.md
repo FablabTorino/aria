@@ -10,6 +10,7 @@ ogni scheda fa un `POST` JSON ogni 60 s a un webhook di HA:
 | `esp8266-scd40` | `ha_webhook_scd40` | `co2`, `temperature`, `humidity` |
 | `esp8266-c8` | `ha_webhook_c8` | `co2` |
 | `esp32-sgp` | `ha_webhook_sgp` | `eco2`, `tvoc`, `voc_index`, `nox_index` |
+| `esp32-aria` | `ha_webhook_aria` | `pm2_5`, `pm10`, `co2`, `temperature`, `humidity`, `eco2`, `tvoc` |
 
 Ogni segreto è l'URL completo `http://ha.38c.it:8123/api/webhook/<id>`.
 L'`<id>` fa da password: chi lo conosce può scrivere su quei sensori.
@@ -24,6 +25,7 @@ aria_webhook_esp32: "aria-esp32-..."
 aria_webhook_scd40: "aria-scd40-..."
 aria_webhook_c8: "aria-c8-..."
 aria_webhook_sgp: "aria-sgp-..."
+aria_webhook_aria: "aria-aria-..."
 ```
 
 In `configuration.yaml` (poi Strumenti per sviluppatori → YAML → Ricarica
@@ -157,6 +159,61 @@ template:
         state_class: measurement
         state: "{{ trigger.json.nox_index | round(0) }}"
         availability: "{{ trigger.json.nox_index is number }}"
+
+  - trigger:
+      - trigger: webhook
+        webhook_id: !secret aria_webhook_aria
+        allowed_methods: [POST]
+        local_only: false
+    sensor:
+      - name: "Aria PM2.5"
+        unique_id: aria_aria_pm2_5
+        unit_of_measurement: "µg/m³"
+        device_class: pm25
+        state_class: measurement
+        state: "{{ trigger.json.pm2_5 | round(1) }}"
+        availability: "{{ trigger.json.pm2_5 is number }}"
+      - name: "Aria PM10"
+        unique_id: aria_aria_pm10
+        unit_of_measurement: "µg/m³"
+        device_class: pm10
+        state_class: measurement
+        state: "{{ trigger.json.pm10 | round(1) }}"
+        availability: "{{ trigger.json.pm10 is number }}"
+      - name: "Aria CO2"
+        unique_id: aria_aria_co2
+        unit_of_measurement: "ppm"
+        device_class: carbon_dioxide
+        state_class: measurement
+        state: "{{ trigger.json.co2 | round(0) }}"
+        availability: "{{ trigger.json.co2 is number }}"
+      - name: "Aria Temperatura"
+        unique_id: aria_aria_temperature
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+        state: "{{ trigger.json.temperature | round(1) }}"
+        availability: "{{ trigger.json.temperature is number }}"
+      - name: "Aria Umidità"
+        unique_id: aria_aria_humidity
+        unit_of_measurement: "%"
+        device_class: humidity
+        state_class: measurement
+        state: "{{ trigger.json.humidity | round(1) }}"
+        availability: "{{ trigger.json.humidity is number }}"
+      - name: "Aria eCO2"
+        unique_id: aria_aria_eco2
+        unit_of_measurement: "ppm"
+        state_class: measurement
+        state: "{{ trigger.json.eco2 | round(0) }}"
+        availability: "{{ trigger.json.eco2 is number }}"
+      - name: "Aria TVOC"
+        unique_id: aria_aria_tvoc
+        unit_of_measurement: "ppb"
+        device_class: volatile_organic_compounds_parts
+        state_class: measurement
+        state: "{{ trigger.json.tvoc | round(0) }}"
+        availability: "{{ trigger.json.tvoc is number }}"
 ```
 
 Se il blocco `template:` esiste già in `configuration.yaml`, aggiungi questi

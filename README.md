@@ -185,6 +185,50 @@ GND dà 0 V, CMD dà 3.3 V.
 - Nessun sensore di temperatura/umidità sulla scheda: niente compensazione
   dell'umidità.
 
+## Cablaggio ESP32 aria (`esp32-aria.yaml`)
+
+NodeMCU-32S con SDS011 (polveri sottili) + SCD40 (CO2, temperatura, umidità) +
+GY-SGP30 (TVOC, eCO2). Un LED per sensore più un LED di stato della scheda.
+Ogni modulo arriva con un connettore da 5 fili.
+
+| Modulo | Pin modulo | ESP32 | Note |
+|---|---|---|---|
+| 1 SDS011 | GND / 5V | GND / **5V** (VIN) | serve 5 V: a 3.3 V risponde ma la ventola gira piano e le letture sono sballate |
+| 1 SDS011 | TXD / RXD | GPIO16 (RX2) / GPIO17 (TX2) | incrociati; logica 3.3 V |
+| 1 LED PM | | GPIO25 | |
+| 2 SCD40 | GND / VCC | GND / 3V3 | indirizzo 0x62 |
+| 2 SCD40 | SDA / SCL | GPIO21 / GPIO22 | |
+| 2 LED CO2 | | GPIO26 | |
+| 3 GY-SGP30 | GND / VIN | GND / 3V3 | indirizzo 0x58 |
+| 3 GY-SGP30 | SDA / SCL | GPIO21 / GPIO22 | in parallelo all'SCD40 |
+| 3 LED VOC | | GPIO27 | |
+| LED ESP | | GPIO33 | |
+
+LED: pin → resistenza 220–330 Ω → anodo, catodo → GND (acceso con pin a HIGH).
+GPIO33, 25, 26, 27 sono vicini sulla fila sinistra e non sono pin di boot.
+Stessi avvisi della NodeMCU-32S sopra: etichette solo sul retro, **CMD** accanto
+a 5V non è GND.
+
+| LED | Acceso quando |
+|---|---|
+| PM | PM2.5 ≥ 25 µg/m³ |
+| CO2 | CO2 ≥ 1000 ppm |
+| VOC | TVOC ≥ 660 ppb |
+| ESP | **fisso** = Wi-Fi connesso e tutti e tre i sensori hanno letto di recente; **lampeggia** = in avvio, senza Wi-Fi o un sensore non risponde (controllarne i fili) |
+
+Soglie modificabili in `substitutions` in cima al YAML.
+
+- **SDS011**: legge ogni 5 minuti (si accende 30 s prima). Dopo l'avvio il LED
+  ESP lampeggia finché non arriva la prima lettura.
+- **SGP30**: compensato con umidità e temperatura dell'SCD40. eCO2 è una stima
+  dai VOC: la CO2 vera è quella dell'SCD40. Baseline in flash, ~12 h per
+  stabilizzarsi su un sensore nuovo.
+- **Calibrazione CO2**: come per `esp8266-scd40` (3+ minuti all'aperto, poi il
+  pulsante **"Calibrate CO2 to 430 ppm (outdoor air)"**).
+- **Flash via USB**: scollegare prima il 5V dell'SDS011.
+- Webhook Home Assistant ogni 60 s: segreto `ha_webhook_aria`, vedi
+  `docs/ha-webhook.md`.
+
 ## Riferimenti
 
 - [ESPHome Web Server](https://esphome.io/components/web_server/) - componente web server per esporre i dati dei sensori
