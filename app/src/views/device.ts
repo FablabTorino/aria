@@ -2,24 +2,11 @@ import type { View } from '../router';
 import { startLive, type LiveSnapshot } from '../live';
 import { formatValue } from '../quality';
 import { CARD_KEYS, READINGS, type ReadingKey } from '../sensors';
+import { ICON, el, newestReportedAt } from '../ui/dom';
 import { tabbar } from '../ui/tabbar';
 import { showTokenPrompt } from './tokenPrompt';
 
 const AUTH_MSG = 'Token rejected by Home Assistant. Paste a new one.';
-
-const svg = (body: string, size = 20) =>
-  `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
-const ICON = {
-  back: svg('<path d="M19 12H5M11 6l-6 6 6 6"/>'),
-  profile: svg('<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1-4 4-6 7.5-6s6.5 2 7.5 6"/>'),
-};
-
-const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string) => {
-  const e = document.createElement(tag);
-  if (cls) e.className = cls;
-  if (text !== undefined) e.textContent = text;
-  return e;
-};
 
 const link = (href: string, cls: string) => {
   const a = el('a', cls);
@@ -60,8 +47,8 @@ function render(page: HTMLElement, s: LiveSnapshot) {
   sub.append(dot, offline ? 'Offline' : 'Online · Wi-Fi “Fablab” · Airò #1');
   header.append(sub);
 
-  const times = CARD_KEYS.map((k) => s.readings[k].reportedAt?.getTime()).filter((t): t is number => t != null);
-  const mins = times.length ? Math.max(0, Math.round((s.checkedAt.getTime() - Math.max(...times)) / 60000)) : null;
+  const newest = newestReportedAt(s.readings);
+  const mins = newest ? Math.max(0, Math.round((s.checkedAt.getTime() - newest.getTime()) / 60000)) : null;
   const good = s.status.level === 'good';
 
   const air = el('section', 'device-air');

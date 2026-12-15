@@ -6,26 +6,12 @@ import { CARD_KEYS, READINGS, type ReadingKey } from '../sensors';
 import { hourlyBars, summary, trendSeries, type Point } from '../stats';
 import { barChart, trendChart } from '../ui/charts';
 import { readingBar } from '../ui/readingBar';
+import { ICON, el } from '../ui/dom';
 import { tabbar } from '../ui/tabbar';
 import { showTokenPrompt } from './tokenPrompt';
 
 const HISTORY_MS = 5 * 60_000;
 const AUTH_MSG = 'Token rejected by Home Assistant. Paste a new one.';
-
-const svg = (body: string, size = 20) =>
-  `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
-const ICON = {
-  back: svg('<path d="M19 12H5M11 6l-6 6 6 6"/>'),
-  profile: svg('<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1-4 4-6 7.5-6s6.5 2 7.5 6"/>'),
-  arrow: svg('<path d="M5 12h14M13 6l6 6-6 6"/>', 16),
-};
-
-const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string) => {
-  const e = document.createElement(tag);
-  if (cls) e.className = cls;
-  if (text !== undefined) e.textContent = text;
-  return e;
-};
 
 export const reading: View = (root, params) => {
   const key = params.key as ReadingKey;

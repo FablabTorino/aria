@@ -4,25 +4,9 @@ import { formatValue } from '../quality';
 import { CARD_KEYS, READINGS } from '../sensors';
 import { createDotField } from '../ui/dotField';
 import { bar, readingBar } from '../ui/readingBar';
+import { ICON, el, newestReportedAt } from '../ui/dom';
 import { tabbar } from '../ui/tabbar';
 import { showTokenPrompt } from './tokenPrompt';
-
-const svg = (body: string, size = 20) =>
-  `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
-const ICON = {
-  profile: svg('<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1-4 4-6 7.5-6s6.5 2 7.5 6"/>'),
-  up: svg('<path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/>'),
-  arrow: svg('<path d="M5 12h14M13 6l6 6-6 6"/>', 16),
-  info: svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>', 16),
-  chevron: svg('<path d="m7 14 5-5 5 5"/>', 16),
-};
-
-const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string) => {
-  const e = document.createElement(tag);
-  if (cls) e.className = cls;
-  if (text !== undefined) e.textContent = text;
-  return e;
-};
 
 function card(href: string, head: HTMLElement[], body: HTMLElement[]): HTMLAnchorElement {
   const a = el('a', 'home-card');
@@ -57,9 +41,9 @@ function renderDetails(box: HTMLElement, s: LiveSnapshot) {
 
   let note = 'Sensor offline';
   if (s.error !== 'network' && s.status.level !== 'unknown') {
-    const times = CARD_KEYS.map((k) => s.readings[k].reportedAt?.getTime()).filter((t): t is number => t != null);
-    if (times.length) {
-      const secs = Math.max(0, Math.round((s.checkedAt.getTime() - Math.max(...times)) / 1000));
+    const newest = newestReportedAt(s.readings);
+    if (newest) {
+      const secs = Math.max(0, Math.round((s.checkedAt.getTime() - newest.getTime()) / 1000));
       note = `updated ${secs} s ago`;
     }
   }
