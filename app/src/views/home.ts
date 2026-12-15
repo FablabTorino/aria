@@ -5,7 +5,6 @@ import { CARD_KEYS, READINGS } from '../sensors';
 import { createDotField } from '../ui/dotField';
 import { bar, readingBar } from '../ui/readingBar';
 import { ICON, el, newestReportedAt } from '../ui/dom';
-import { tabbar } from '../ui/tabbar';
 import { showTokenPrompt } from './tokenPrompt';
 
 function card(href: string, head: HTMLElement[], body: HTMLElement[]): HTMLAnchorElement {
@@ -61,8 +60,8 @@ export const home: View = (root) => {
   upBtn.innerHTML = ICON.up;
   upBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
   const profile = el('a', 'home-icon home-profile');
-  profile.href = '#/profile';
-  profile.setAttribute('aria-label', 'Profile');
+  profile.href = '#/device';
+  profile.setAttribute('aria-label', 'My device');
   profile.innerHTML = ICON.profile;
   topbar.append(upBtn, profile);
 
@@ -84,7 +83,7 @@ export const home: View = (root) => {
   field.append(canvas, header, hint);
 
   page.append(topbar, field, details);
-  root.append(page, tabbar('home'));
+  root.append(page);
 
   const onScroll = () => {
     topbar.classList.toggle('scrolled', window.scrollY > 40);

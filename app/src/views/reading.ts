@@ -7,7 +7,6 @@ import { hourlyBars, summary, trendSeries, type Point } from '../stats';
 import { barChart, trendChart } from '../ui/charts';
 import { readingBar } from '../ui/readingBar';
 import { ICON, el } from '../ui/dom';
-import { tabbar } from '../ui/tabbar';
 import { showTokenPrompt } from './tokenPrompt';
 
 const HISTORY_MS = 5 * 60_000;
@@ -28,8 +27,8 @@ export const reading: View = (root, params) => {
   back.setAttribute('aria-label', 'Back');
   back.innerHTML = ICON.back;
   const profile = el('a', 'home-icon');
-  profile.href = '#/profile';
-  profile.setAttribute('aria-label', 'Profile');
+  profile.href = '#/device';
+  profile.setAttribute('aria-label', 'My device');
   profile.innerHTML = ICON.profile;
   topbar.append(back, profile);
 
@@ -58,7 +57,7 @@ export const reading: View = (root, params) => {
   trend.append(trendBox, note);
 
   page.append(topbar, top, stats, trend);
-  root.append(page, tabbar('home'));
+  root.append(page);
 
   let live: number | null = null;
   let gotLive = false;

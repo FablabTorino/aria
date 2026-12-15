@@ -44,7 +44,7 @@ serves it, calling HA directly; add `http://localhost:4173` to
 
 Paste the token in the prompt, then use Add to Home Screen.
 
-To change the token: Profile -> "Forget token", or clear the site data.
+To change the token: My device (top-right icon) -> "Forget token", or clear the site data.
 
 ## Caveats
 

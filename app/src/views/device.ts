@@ -3,8 +3,8 @@ import { startLive, type LiveSnapshot } from '../live';
 import { formatValue } from '../quality';
 import { READINGS, type ReadingKey } from '../sensors';
 import { ICON, el, newestReportedAt } from '../ui/dom';
-import { tabbar } from '../ui/tabbar';
 import { showTokenPrompt } from './tokenPrompt';
+import { clearToken } from '../ha';
 
 const AUTH_MSG = 'Token rejected by Home Assistant. Paste a new one.';
 
@@ -13,6 +13,17 @@ const link = (href: string, cls: string) => {
   a.href = href;
   return a;
 };
+
+function forgetToken(): HTMLElement {
+  const a = link('#/device', 'forget-token');
+  a.textContent = 'Forget token';
+  a.addEventListener('click', (e) => {
+    e.preventDefault();
+    clearToken();
+    location.reload();
+  });
+  return a;
+}
 
 const MODULES = [
   { name: 'Particle module', spec: 'SDS011 · PM2.5, PM10', color: 'var(--blue)', fill: 70, life: '2 Y' },
@@ -92,7 +103,7 @@ function render(page: HTMLElement, s: LiveSnapshot) {
 
   const mods = el('div', 'device-modules');
   for (const m of MODULES) {
-    const row = link('#/sensor-info', 'device-module');
+    const row = el('div', 'device-module');
     const top = el('div', 'device-module-top');
     const name = el('span', 'device-module-name');
     const d = el('span', 'home-dot');
@@ -116,15 +127,13 @@ function render(page: HTMLElement, s: LiveSnapshot) {
 export const device: View = (root) => {
   const page = el('div', 'device');
   const topbar = el('div', 'device-topbar');
-  const back = link('#/profile', 'home-icon');
+  const back = link('#/', 'home-icon');
   back.setAttribute('aria-label', 'Back');
   back.innerHTML = ICON.back;
-  const profile = link('#/profile', 'home-icon');
-  profile.setAttribute('aria-label', 'Profile');
-  profile.innerHTML = ICON.profile;
-  topbar.append(back, profile);
+  topbar.append(back);
   page.append(topbar);
-  root.append(page, tabbar(null));
+  root.append(page);
+  if (!import.meta.env.DEV) root.append(forgetToken());
 
   const stop = startLive((s) => {
     if (s.error === 'auth') {
