@@ -21,16 +21,24 @@ Then `npm run dev`. The dev server proxies `/api` to HA and injects the token.
 
 ## Build and deploy
 
-```
-npm run build
+Every push to `master` that touches `app/` builds and deploys to GitHub Pages
+(`.github/workflows/app-pages.yml`): https://fablabtorino.github.io/aria/
+
+The build bakes in `HA_URL` (repo variable `HA_URL`, Settings -> Secrets and
+variables -> Actions -> Variables). It must be HTTPS: the page is HTTPS, and the
+browser blocks calls to plain HTTP.
+
+HA must allow calls from the Pages origin. In `configuration.yaml`:
+
+```yaml
+http:
+  cors_allowed_origins:
+    - https://fablabtorino.github.io
 ```
 
-Copy `dist/` to HA `config/www/airo/` via SSH/scp, or upload with the File editor
-or Studio Code Server add-on. The app is then at
-`http://ha.38c.it:8123/local/airo/index.html`.
-
-To check a build locally: `npx vite preview` (proxies `/api` to `HA_URL` without
-a token, so the app uses the token pasted in the prompt).
+Local build: `npm run build` (reads `HA_URL` from `.env.local`). `npx vite preview`
+serves it, calling HA directly; add `http://localhost:4173` to
+`cors_allowed_origins` to use it.
 
 ## First open on the phone
 
@@ -40,7 +48,8 @@ To change the token: Profile -> "Forget token", or clear the site data.
 
 ## Caveats
 
-- The token travels in clear until HA has HTTPS.
-- Files in `www/` are public, but they contain no secrets. The token is stored
-  only in the browser (`localStorage`, key `airo.haToken`).
+- The site is public, but it contains no secrets. The token is stored only in
+  the browser (`localStorage`, key `airo.haToken`).
+- Every FablabTorino project page shares the `fablabtorino.github.io` origin, so
+  their scripts can read that `localStorage`. A custom domain would isolate it.
 - On iOS, an app added to the Home Screen has its own storage, so it asks for the token once more on first launch from the icon.

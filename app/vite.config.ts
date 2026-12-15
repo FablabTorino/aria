@@ -6,6 +6,9 @@ export default defineConfig(({ mode, command }) => {
   if (command === 'serve' && mode !== 'test' && (!env.HA_URL || !env.HA_TOKEN)) {
     throw new Error('Missing HA_URL or HA_TOKEN: create app/.env.local (see README.md)')
   }
+  if (command === 'build' && !env.HA_URL) {
+    throw new Error('Missing HA_URL: the build calls HA at this URL (see README.md)')
+  }
   return {
     base: './',
     server: {
@@ -17,12 +20,11 @@ export default defineConfig(({ mode, command }) => {
         },
       },
     },
-    // Preview has no injected header: the app sends the token typed in the prompt.
-    preview: {
-      proxy: {
-        '/api': { target: env.HA_URL, changeOrigin: true },
-      },
-    },
+    // The built app calls HA directly (cross-origin), with the token typed in the prompt.
+    define:
+      command === 'build'
+        ? { 'import.meta.env.VITE_HA_URL': JSON.stringify(env.HA_URL.replace(/\/+$/, '')) }
+        : {},
     test: { environment: 'node' },
   }
 })
