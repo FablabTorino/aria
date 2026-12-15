@@ -58,21 +58,29 @@ i2c:
   scl: GPIO22
   scan: true
 
-# LEDs wired pin -> 220-330 ohm resistor -> LED anode, cathode -> GND (lit when
-# the pin is HIGH). GPIO33/25/26/27 are next to each other on the left header
+# LEDs wired 3V3 -> 220-330 ohm resistor -> LED -> pin, so lit when the pin is
+# LOW (inverted). GPIO33/25/26/27 are next to each other on the left header
 # and none is a boot strapping pin.
 output:
   - platform: gpio
-    pin: GPIO25
+    pin:
+      number: GPIO25
+      inverted: true
     id: led_pm
   - platform: gpio
-    pin: GPIO26
+    pin:
+      number: GPIO26
+      inverted: true
     id: led_co2
   - platform: gpio
-    pin: GPIO27
+    pin:
+      number: GPIO27
+      inverted: true
     id: led_voc
   - platform: gpio
-    pin: GPIO33
+    pin:
+      number: GPIO33
+      inverted: true
     id: led_ready
 
 globals:  # millis() of each sensor's last valid reading; 0 = none yet

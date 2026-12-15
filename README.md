@@ -204,7 +204,8 @@ Ogni modulo arriva con un connettore da 5 fili.
 | 3 LED VOC | | GPIO27 | |
 | LED ESP | | GPIO33 | |
 
-LED: pin → resistenza 220–330 Ω → anodo, catodo → GND (acceso con pin a HIGH).
+LED: 3V3 → resistenza 220–330 Ω → anodo, catodo → pin (acceso con pin a LOW,
+`inverted: true` nel YAML).
 GPIO33, 25, 26, 27 sono vicini sulla fila sinistra e non sono pin di boot.
 Stessi avvisi della NodeMCU-32S sopra: etichette solo sul retro, **CMD** accanto
 a 5V non è GND.
