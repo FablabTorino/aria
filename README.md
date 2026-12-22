@@ -25,6 +25,8 @@ Ogni modulo arriva con un connettore da 5 fili.
 
 ### Cablaggio
 
+![Schema elettrico di esp32-aria](docs/schema-esp32-aria.svg)
+
 | Modulo | Pin modulo | ESP32 | Note |
 |---|---|---|---|
 | 1 SDS011 | GND / 5V | GND / **5V** (VIN) | serve 5 V: a 3.3 V risponde ma la ventola gira piano e le letture sono sballate |
@@ -40,8 +42,10 @@ Ogni modulo arriva con un connettore da 5 fili.
 
 ### LED
 
-Cablaggio: 3V3 → resistenza 220–330 Ω → anodo, catodo → pin (acceso con pin a
-LOW, `inverted: true` nel YAML).
+Cablaggio: alimentazione (5V per il LED PM, 3V3 per gli altri) → resistenza
+220 Ω → anodo, catodo → pin (acceso con pin a LOW, `inverted: true` nel YAML). Stato attuale: solo il LED PM (giallo) ha la
+resistenza; ESP (rosso), CO2 (blu) e VOC (verde) ne sono privi, da aggiungere;
+nel frattempo `drive_strength: 5mA` nel YAML limita la corrente dei loro pin.
 
 | LED | Acceso quando |
 |---|---|

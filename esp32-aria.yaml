@@ -61,8 +61,10 @@ i2c:
   scl: GPIO22
   scan: true
 
-# LEDs wired 3V3 -> 220-330 ohm resistor -> LED -> pin, so lit when the pin is
-# LOW (inverted). GPIO33/25/26/27 are next to each other on the left header
+# LEDs wired supply -> LED -> pin, so lit when the pin is LOW (inverted). PM:
+# from 5V through 220 ohm. The other three: from 3V3 with no resistor yet, so
+# drive_strength is at its minimum to limit the current (add 220 ohm in series).
+# GPIO33/25/26/27 are next to each other on the left header
 # and none is a boot strapping pin.
 output:
   - platform: gpio
@@ -74,16 +76,19 @@ output:
     pin:
       number: GPIO26
       inverted: true
+      drive_strength: 5mA
     id: led_co2
   - platform: gpio
     pin:
       number: GPIO27
       inverted: true
+      drive_strength: 5mA
     id: led_voc
   - platform: gpio
     pin:
       number: GPIO33
       inverted: true
+      drive_strength: 5mA
     id: led_ready
   # Blue LED on the NodeMCU-32S itself (GPIO2, lit when HIGH): on while WiFi
   # is connected. GPIO2 is a strapping pin, but driving an LED from it is fine.

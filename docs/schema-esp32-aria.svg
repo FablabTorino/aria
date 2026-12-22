@@ -1,0 +1,170 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 1020" font-family="DejaVu Sans, Arial, sans-serif"><title>Schema elettrico esp32-aria</title><rect width="1160" height="1020" fill="#fff"/>
+<text x="40" y="42" font-size="24" text-anchor="start" fill="#222" font-weight="bold">esp32-aria: schema elettrico</text>
+<text x="40" y="66" font-size="13" text-anchor="start" fill="#555" font-weight="normal">I punti con la stessa etichetta (5V, 3V3, GND) sono collegati tra loro. Incrocio senza pallino = nessun contatto.</text>
+<rect x="250" y="100" width="160" height="800" rx="4" fill="#eef3f8" stroke="#222" stroke-width="2" />
+<text x="330" y="350" font-size="20" text-anchor="middle" fill="#222" font-weight="bold">ESP32</text>
+<text x="330" y="372" font-size="13" text-anchor="middle" fill="#222" font-weight="normal">NodeMCU-32S</text>
+<rect x="585" y="100" width="545" height="260" rx="4" fill="#fafafa" stroke="#888" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="685" y="124" font-size="15" text-anchor="start" fill="#222" font-weight="bold">Scheda 1 · PM: polveri sottili</text>
+<rect x="600" y="138" width="64" height="184" rx="4" fill="#fff" stroke="#222" stroke-width="2" />
+<text x="632" y="131" font-size="14" text-anchor="middle" fill="#222" font-weight="bold">J1</text>
+<text x="632" y="163" font-size="13" text-anchor="middle" fill="#222" font-weight="normal">5V</text>
+<text x="632" y="199" font-size="13" text-anchor="middle" fill="#222" font-weight="normal">GND</text>
+<text x="632" y="235" font-size="13" text-anchor="middle" fill="#222" font-weight="normal">TXD</text>
+<text x="632" y="271" font-size="13" text-anchor="middle" fill="#222" font-weight="normal">RXD</text>
+<text x="632" y="307" font-size="13" text-anchor="middle" fill="#222" font-weight="normal">LED</text>
+<polyline points="545,158 600,158" fill="none" stroke="#c62828" stroke-width="2.2"/>
+<rect x="499" y="147" width="46" height="22" rx="4" fill="#fff" stroke="#c62828" stroke-width="2" />
+<text x="522" y="163" font-size="13" text-anchor="middle" fill="#c62828" font-weight="bold">5V</text>
+<polyline points="545,194 600,194" fill="none" stroke="#222" stroke-width="2.2"/>
+<rect x="499" y="183" width="46" height="22" rx="4" fill="#fff" stroke="#222" stroke-width="2" />
+<text x="522" y="199" font-size="13" text-anchor="middle" fill="#222" font-weight="bold">GND</text>
+<polyline points="664,158 950,158" fill="none" stroke="#c62828" stroke-width="2.2"/>
+<polyline points="664,194 950,194" fill="none" stroke="#222" stroke-width="2.2"/>
+<polyline points="664,230 950,230" fill="none" stroke="#1f4e8c" stroke-width="2.2"/>
+<polyline points="664,266 950,266" fill="none" stroke="#1f4e8c" stroke-width="2.2"/>
+<rect x="950" y="138" width="165" height="148" rx="4" fill="#e9f5ec" stroke="#222" stroke-width="2" />
+<text x="958" y="163" font-size="13" text-anchor="start" fill="#222" font-weight="normal">5V</text>
+<text x="958" y="199" font-size="13" text-anchor="start" fill="#222" font-weight="normal">GND</text>
+<text x="958" y="235" font-size="13" text-anchor="start" fill="#222" font-weight="normal">TXD</text>
+<text x="958" y="271" font-size="13" text-anchor="start" fill="#222" font-weight="normal">RXD</text>
+<text x="1107" y="218" font-size="13" text-anchor="end" fill="#222" font-weight="bold">SDS011</text>
+<polyline points="664,302 720,302" fill="none" stroke="#6a3d9a" stroke-width="2.2"/>
+<path d="M748,289 L748,315 L720,302 Z" fill="#f4dc3c" stroke="#222" stroke-width="2"/><path d="M720,289 V315" stroke="#222" stroke-width="2.5"/>
+<path d="M730,287 l-7,-10 m0,0 l0,6 m0,-6 l6,2 M740,285 l-7,-10 m0,0 l0,6 m0,-6 l6,2" stroke="#222" stroke-width="1.5" fill="none"/>
+<polyline points="748,302 800,302" fill="none" stroke="#c62828" stroke-width="2.2"/>
+<rect x="800" y="294" width="54" height="16" fill="#fff" stroke="#c62828" stroke-width="2"/>
+<polyline points="854,302 900,302 900,158" fill="none" stroke="#c62828" stroke-width="2.2"/>
+<circle cx="900" cy="158" r="4.5" fill="#c62828"/>
+<text x="720" y="334" font-size="13" text-anchor="start" fill="#222" font-weight="normal">LED PM (giallo)</text>
+<text x="827" y="289" font-size="11" text-anchor="middle" fill="#222" font-weight="normal">220 Ω</text>
+<text x="908" y="307" font-size="13" text-anchor="start" fill="#222" font-weight="bold">(1) da 5V</text>
+<text x="402" y="235" font-size="13" text-anchor="end" fill="#222" font-weight="normal">GPIO16 (RX2)</text>
+<polyline points="410,230 600,230" fill="none" stroke="#1f4e8c" stroke-width="2.2"/>
+<text x="402" y="271" font-size="13" text-anchor="end" fill="#222" font-weight="normal">GPIO17 (TX2)</text>
+<polyline points="410,266 600,266" fill="none" stroke="#1f4e8c" stroke-width="2.2"/>
+<text x="402" y="307" font-size="13" text-anchor="end" fill="#222" font-weight="normal">GPIO25</text>
+<polyline points="410,302 600,302" fill="none" stroke="#6a3d9a" stroke-width="2.2"/>
+<rect x="585" y="370" width="545" height="260" rx="4" fill="#fafafa" stroke="#888" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="685" y="394" font-size="15" text-anchor="start" fill="#222" font-weight="bold">Scheda 2 · CO2, temperatura, umidità</text>
+<rect x="600" y="408" width="64" height="184" rx="4" fill="#fff" stroke="#222" stroke-width="2" />
+<text x="632" y="401" font-size="14" text-anchor="middle" fill="#222" font-weight="bold">J2</text>
+<text x="632" y="433" font-size="13" text-anchor="middle" fill="#222" font-weight="normal">3V3</text>
+<text x="632" y="469" font-size="13" text-anchor="middle" fill="#222" font-weight="normal">GND</text>
+<text x="632" y="505" font-size="13" text-anchor="middle" fill="#222" font-weight="normal">SDA</text>
+<text x="632" y="541" font-size="13" text-anchor="middle" fill="#222" font-weight="normal">SCL</text>
+<text x="632" y="577" font-size="13" text-anchor="middle" fill="#222" font-weight="normal">LED</text>
+<polyline points="545,428 600,428" fill="none" stroke="#d9730d" stroke-width="2.2"/>
+<rect x="499" y="417" width="46" height="22" rx="4" fill="#fff" stroke="#d9730d" stroke-width="2" />
+<text x="522" y="433" font-size="13" text-anchor="middle" fill="#d9730d" font-weight="bold">3V3</text>
+<polyline points="545,464 600,464" fill="none" stroke="#222" stroke-width="2.2"/>
+<rect x="499" y="453" width="46" height="22" rx="4" fill="#fff" stroke="#222" stroke-width="2" />
+<text x="522" y="469" font-size="13" text-anchor="middle" fill="#222" font-weight="bold">GND</text>
+<polyline points="664,428 950,428" fill="none" stroke="#d9730d" stroke-width="2.2"/>
+<polyline points="664,464 950,464" fill="none" stroke="#222" stroke-width="2.2"/>
+<polyline points="664,500 950,500" fill="none" stroke="#1f4e8c" stroke-width="2.2"/>
+<polyline points="664,536 950,536" fill="none" stroke="#1f4e8c" stroke-width="2.2"/>
+<rect x="950" y="408" width="165" height="148" rx="4" fill="#e9f5ec" stroke="#222" stroke-width="2" />
+<text x="958" y="433" font-size="13" text-anchor="start" fill="#222" font-weight="normal">VDD</text>
+<text x="958" y="469" font-size="13" text-anchor="start" fill="#222" font-weight="normal">GND</text>
+<text x="958" y="505" font-size="13" text-anchor="start" fill="#222" font-weight="normal">SDA</text>
+<text x="958" y="541" font-size="13" text-anchor="start" fill="#222" font-weight="normal">SCL</text>
+<text x="1107" y="488" font-size="13" text-anchor="end" fill="#222" font-weight="bold">SCD40 (0x62)</text>
+<polyline points="664,572 720,572" fill="none" stroke="#6a3d9a" stroke-width="2.2"/>
+<path d="M748,559 L748,585 L720,572 Z" fill="#3f7fe0" stroke="#222" stroke-width="2"/><path d="M720,559 V585" stroke="#222" stroke-width="2.5"/>
+<path d="M730,557 l-7,-10 m0,0 l0,6 m0,-6 l6,2 M740,555 l-7,-10 m0,0 l0,6 m0,-6 l6,2" stroke="#222" stroke-width="1.5" fill="none"/>
+<polyline points="748,572 900,572 900,428" fill="none" stroke="#d9730d" stroke-width="2.2"/>
+<circle cx="900" cy="428" r="4.5" fill="#d9730d"/>
+<text x="720" y="604" font-size="13" text-anchor="start" fill="#222" font-weight="normal">LED CO2 (blu)</text>
+<text x="908" y="577" font-size="13" text-anchor="start" fill="#c62828" font-weight="bold">(2) senza resistenza</text>
+<text x="402" y="505" font-size="13" text-anchor="end" fill="#222" font-weight="normal">GPIO21 (SDA)</text>
+<polyline points="410,500 600,500" fill="none" stroke="#1f4e8c" stroke-width="2.2"/>
+<text x="402" y="541" font-size="13" text-anchor="end" fill="#222" font-weight="normal">GPIO22 (SCL)</text>
+<polyline points="410,536 600,536" fill="none" stroke="#1f4e8c" stroke-width="2.2"/>
+<text x="402" y="577" font-size="13" text-anchor="end" fill="#222" font-weight="normal">GPIO26</text>
+<polyline points="410,572 600,572" fill="none" stroke="#6a3d9a" stroke-width="2.2"/>
+<rect x="585" y="640" width="545" height="260" rx="4" fill="#fafafa" stroke="#888" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="685" y="664" font-size="15" text-anchor="start" fill="#222" font-weight="bold">Scheda 3 · TVOC</text>
+<rect x="600" y="678" width="64" height="184" rx="4" fill="#fff" stroke="#222" stroke-width="2" />
+<text x="632" y="671" font-size="14" text-anchor="middle" fill="#222" font-weight="bold">J3</text>
+<text x="632" y="703" font-size="13" text-anchor="middle" fill="#222" font-weight="normal">3V3</text>
+<text x="632" y="739" font-size="13" text-anchor="middle" fill="#222" font-weight="normal">GND</text>
+<text x="632" y="775" font-size="13" text-anchor="middle" fill="#222" font-weight="normal">SDA</text>
+<text x="632" y="811" font-size="13" text-anchor="middle" fill="#222" font-weight="normal">SCL</text>
+<text x="632" y="847" font-size="13" text-anchor="middle" fill="#222" font-weight="normal">LED</text>
+<polyline points="545,698 600,698" fill="none" stroke="#d9730d" stroke-width="2.2"/>
+<rect x="499" y="687" width="46" height="22" rx="4" fill="#fff" stroke="#d9730d" stroke-width="2" />
+<text x="522" y="703" font-size="13" text-anchor="middle" fill="#d9730d" font-weight="bold">3V3</text>
+<polyline points="545,734 600,734" fill="none" stroke="#222" stroke-width="2.2"/>
+<rect x="499" y="723" width="46" height="22" rx="4" fill="#fff" stroke="#222" stroke-width="2" />
+<text x="522" y="739" font-size="13" text-anchor="middle" fill="#222" font-weight="bold">GND</text>
+<polyline points="664,698 950,698" fill="none" stroke="#d9730d" stroke-width="2.2"/>
+<polyline points="664,734 950,734" fill="none" stroke="#222" stroke-width="2.2"/>
+<polyline points="664,770 950,770" fill="none" stroke="#1f4e8c" stroke-width="2.2"/>
+<polyline points="664,806 950,806" fill="none" stroke="#1f4e8c" stroke-width="2.2"/>
+<rect x="950" y="678" width="165" height="148" rx="4" fill="#e9f5ec" stroke="#222" stroke-width="2" />
+<text x="958" y="703" font-size="13" text-anchor="start" fill="#222" font-weight="normal">VIN</text>
+<text x="958" y="739" font-size="13" text-anchor="start" fill="#222" font-weight="normal">GND</text>
+<text x="958" y="775" font-size="13" text-anchor="start" fill="#222" font-weight="normal">SDA</text>
+<text x="958" y="811" font-size="13" text-anchor="start" fill="#222" font-weight="normal">SCL</text>
+<text x="1107" y="758" font-size="13" text-anchor="end" fill="#222" font-weight="bold">GY-SGP30 (0x58)</text>
+<polyline points="664,842 720,842" fill="none" stroke="#6a3d9a" stroke-width="2.2"/>
+<path d="M748,829 L748,855 L720,842 Z" fill="#43b04a" stroke="#222" stroke-width="2"/><path d="M720,829 V855" stroke="#222" stroke-width="2.5"/>
+<path d="M730,827 l-7,-10 m0,0 l0,6 m0,-6 l6,2 M740,825 l-7,-10 m0,0 l0,6 m0,-6 l6,2" stroke="#222" stroke-width="1.5" fill="none"/>
+<polyline points="748,842 900,842 900,698" fill="none" stroke="#d9730d" stroke-width="2.2"/>
+<circle cx="900" cy="698" r="4.5" fill="#d9730d"/>
+<text x="720" y="874" font-size="13" text-anchor="start" fill="#222" font-weight="normal">LED VOC (verde)</text>
+<text x="908" y="847" font-size="13" text-anchor="start" fill="#c62828" font-weight="bold">(2) senza resistenza</text>
+<text x="402" y="847" font-size="13" text-anchor="end" fill="#222" font-weight="normal">GPIO27</text>
+<polyline points="410,842 600,842" fill="none" stroke="#6a3d9a" stroke-width="2.2"/>
+<circle cx="470" cy="500" r="4.5" fill="#1f4e8c"/>
+<polyline points="470,500 470,770 600,770" fill="none" stroke="#1f4e8c" stroke-width="2.2"/>
+<circle cx="440" cy="536" r="4.5" fill="#1f4e8c"/>
+<polyline points="440,536 440,806 600,806" fill="none" stroke="#1f4e8c" stroke-width="2.2"/>
+<text x="478" y="763" font-size="11" text-anchor="start" fill="#1f4e8c" font-weight="normal">SDA</text>
+<text x="478" y="799" font-size="11" text-anchor="start" fill="#1f4e8c" font-weight="normal">SCL</text>
+<text x="330" y="626" font-size="13" text-anchor="middle" fill="#222" font-weight="bold">LED sulla scheda</text>
+<text x="330" y="643" font-size="11" text-anchor="middle" fill="#555" font-weight="normal">(resistenze integrate)</text>
+<text x="258" y="689" font-size="13" text-anchor="start" fill="#222" font-weight="normal">GND</text>
+<polyline points="292,684 312,684" fill="none" stroke="#222" stroke-width="2.2"/>
+<path d="M340,671 L340,697 L312,684 Z" fill="#3f7fe0" stroke="#222" stroke-width="2"/><path d="M312,671 V697" stroke="#222" stroke-width="2.5"/>
+<path d="M322,669 l-7,-10 m0,0 l0,6 m0,-6 l6,2 M332,667 l-7,-10 m0,0 l0,6 m0,-6 l6,2" stroke="#222" stroke-width="1.5" fill="none"/>
+<polyline points="340,684 358,684" fill="none" stroke="#6a3d9a" stroke-width="2.2"/>
+<text x="362" y="689" font-size="13" text-anchor="start" fill="#222" font-weight="normal">GPIO2</text>
+<text x="330" y="714" font-size="12" text-anchor="middle" fill="#222" font-weight="normal">Wi-Fi (blu)</text>
+<text x="258" y="759" font-size="13" text-anchor="start" fill="#222" font-weight="normal">GND</text>
+<polyline points="292,754 312,754" fill="none" stroke="#222" stroke-width="2.2"/>
+<path d="M340,741 L340,767 L312,754 Z" fill="#e53935" stroke="#222" stroke-width="2"/><path d="M312,741 V767" stroke="#222" stroke-width="2.5"/>
+<path d="M322,739 l-7,-10 m0,0 l0,6 m0,-6 l6,2 M332,737 l-7,-10 m0,0 l0,6 m0,-6 l6,2" stroke="#222" stroke-width="1.5" fill="none"/>
+<polyline points="340,754 358,754" fill="none" stroke="#d9730d" stroke-width="2.2"/>
+<text x="362" y="759" font-size="13" text-anchor="start" fill="#222" font-weight="normal">3V3</text>
+<text x="330" y="784" font-size="12" text-anchor="middle" fill="#222" font-weight="normal">alimentazione (rosso)</text>
+<text x="258" y="163" font-size="13" text-anchor="start" fill="#222" font-weight="normal">5V (VIN)</text>
+<polyline points="205,158 250,158" fill="none" stroke="#c62828" stroke-width="2.2"/>
+<rect x="159" y="147" width="46" height="22" rx="4" fill="#fff" stroke="#c62828" stroke-width="2" />
+<text x="182" y="163" font-size="13" text-anchor="middle" fill="#c62828" font-weight="bold">5V</text>
+<text x="258" y="199" font-size="13" text-anchor="start" fill="#222" font-weight="normal">3V3</text>
+<polyline points="205,194 250,194" fill="none" stroke="#d9730d" stroke-width="2.2"/>
+<rect x="159" y="183" width="46" height="22" rx="4" fill="#fff" stroke="#d9730d" stroke-width="2" />
+<text x="182" y="199" font-size="13" text-anchor="middle" fill="#d9730d" font-weight="bold">3V3</text>
+<text x="258" y="235" font-size="13" text-anchor="start" fill="#222" font-weight="normal">GND</text>
+<polyline points="205,230 250,230" fill="none" stroke="#222" stroke-width="2.2"/>
+<rect x="159" y="219" width="46" height="22" rx="4" fill="#fff" stroke="#222" stroke-width="2" />
+<text x="182" y="235" font-size="13" text-anchor="middle" fill="#222" font-weight="bold">GND</text>
+<text x="258" y="125" font-size="11" text-anchor="start" fill="#555" font-weight="normal">USB: alimentazione</text>
+<text x="258" y="577" font-size="13" text-anchor="start" fill="#222" font-weight="normal">GPIO33</text>
+<rect x="30" y="561" width="46" height="22" rx="4" fill="#fff" stroke="#d9730d" stroke-width="2" />
+<text x="53" y="577" font-size="13" text-anchor="middle" fill="#d9730d" font-weight="bold">3V3</text>
+<polyline points="76,572 178,572" fill="none" stroke="#d9730d" stroke-width="2.2"/>
+<g transform="translate(384,0) scale(-1,1)">
+<path d="M206,559 L206,585 L178,572 Z" fill="#e53935" stroke="#222" stroke-width="2"/><path d="M178,559 V585" stroke="#222" stroke-width="2.5"/>
+<path d="M188,557 l-7,-10 m0,0 l0,6 m0,-6 l6,2 M198,555 l-7,-10 m0,0 l0,6 m0,-6 l6,2" stroke="#222" stroke-width="1.5" fill="none"/>
+</g>
+<polyline points="206,572 250,572" fill="none" stroke="#6a3d9a" stroke-width="2.2"/>
+<text x="28" y="548" font-size="13" text-anchor="start" fill="#c62828" font-weight="bold">(2) senza resistenza</text>
+<text x="192" y="604" font-size="13" text-anchor="middle" fill="#222" font-weight="normal">LED ESP (rosso)</text>
+<text x="40" y="935" font-size="13" text-anchor="start" fill="#222" font-weight="normal">LED esterni accesi con pin a LOW, LED Wi-Fi con pin a HIGH. J1, J2, J3: connettori a 6 posti con 5 fili. L’ordine qui è logico, non quello fisico dei contatti.</text>
+<text x="40" y="958" font-size="13" text-anchor="start" fill="#222" font-weight="normal">(1) Il LED PM è alimentato a 5V, gli altri a 3V3. A pin HIGH (spento) restano circa 1,7 V ai capi di LED e resistenza:</text>
+<text x="40" y="977" font-size="13" text-anchor="start" fill="#222" font-weight="normal">può restare debolmente acceso.</text>
+<text x="40" y="1000" font-size="13" text-anchor="start" fill="#c62828" font-weight="normal">(2) LED ESP, CO2 e VOC senza resistenza: la corrente è limitata solo dal pin. Consigliata una resistenza da 220 Ω in serie.</text>
+</svg>
