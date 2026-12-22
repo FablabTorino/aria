@@ -54,16 +54,19 @@ uart:
   tx_pin: GPIO17  # needed so ESPHome can sleep the fan/laser between reads
   baud_rate: 9600
 
-# SCD40 and GY-SGP30 on the same bus: VCC -> 3V3, GND -> GND, SDA -> GPIO21,
-# SCL -> GPIO22. Addresses: SGP30 0x58, SCD40 0x62.
+# SCD40 and GY-SGP30 on the same bus: VCC -> 3V3, GND -> GND, SDA -> GPIO22,
+# SCL -> GPIO21 (the reverse of the usual ESP32 pair: that is how this board
+# was wired). Addresses: SGP30 0x58, SCD40 0x62.
 i2c:
-  sda: GPIO21
-  scl: GPIO22
+  sda: GPIO22
+  scl: GPIO21
   scan: true
 
-# LEDs wired supply -> LED -> pin, so lit when the pin is LOW (inverted). PM:
-# from 5V through 220 ohm. The other three: from 3V3 with no resistor yet, so
-# drive_strength is at its minimum to limit the current (add 220 ohm in series).
+# PM and ESP LEDs wired supply -> LED -> pin, so lit when the pin is LOW
+# (inverted): PM from 5V through 220 ohm, ESP from 3V3. CO2 and VOC LEDs wired
+# pin -> LED -> GND, so lit when the pin is HIGH. ESP, CO2 and VOC have no
+# resistor yet, so drive_strength is at its minimum to limit the current (add
+# 220 ohm in series).
 # GPIO33/25/26/27 are next to each other on the left header
 # and none is a boot strapping pin.
 output:
@@ -75,13 +78,11 @@ output:
   - platform: gpio
     pin:
       number: GPIO26
-      inverted: true
       drive_strength: 5mA
     id: led_co2
   - platform: gpio
     pin:
       number: GPIO27
-      inverted: true
       drive_strength: 5mA
     id: led_voc
   - platform: gpio

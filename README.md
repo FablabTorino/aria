@@ -33,17 +33,23 @@ Ogni modulo arriva con un connettore da 5 fili.
 | 1 SDS011 | TXD / RXD | GPIO16 (RX2) / GPIO17 (TX2) | incrociati; logica 3.3 V |
 | 1 LED PM | | GPIO25 | |
 | 2 SCD40 | GND / VCC | GND / 3V3 | indirizzo 0x62 |
-| 2 SCD40 | SDA / SCL | GPIO21 / GPIO22 | |
+| 2 SCD40 | SDA / SCL | GPIO22 / GPIO21 | al contrario della coppia I2C abituale dell'ESP32 (SDA 21, SCL 22): la scheda è cablata così |
 | 2 LED CO2 | | GPIO26 | |
 | 3 GY-SGP30 | GND / VIN | GND / 3V3 | indirizzo 0x58 |
-| 3 GY-SGP30 | SDA / SCL | GPIO21 / GPIO22 | in parallelo all'SCD40 |
+| 3 GY-SGP30 | SDA / SCL | GPIO22 / GPIO21 | in parallelo all'SCD40 |
 | 3 LED VOC | | GPIO27 | |
 | LED ESP | | GPIO33 | |
 
 ### LED
 
-Cablaggio: alimentazione (5V per il LED PM, 3V3 per gli altri) → resistenza
-220 Ω → anodo, catodo → pin (acceso con pin a LOW, `inverted: true` nel YAML). Stato attuale: solo il LED PM (giallo) ha la
+Cablaggio:
+
+- PM (giallo) ed ESP (rosso): alimentazione (5V per PM, 3V3 per ESP) →
+  resistenza 220 Ω → anodo, catodo → pin; acceso con pin a LOW (`inverted:
+  true` nel YAML).
+- CO2 (blu) e VOC (verde): pin → anodo, catodo → GND; acceso con pin a HIGH.
+
+Stato attuale: solo il LED PM (giallo) ha la
 resistenza; ESP (rosso), CO2 (blu) e VOC (verde) ne sono privi, da aggiungere;
 nel frattempo `drive_strength: 5mA` nel YAML limita la corrente dei loro pin.
 

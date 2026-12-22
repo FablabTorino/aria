@@ -71,15 +71,15 @@
 <text x="958" y="541" font-size="13" text-anchor="start" fill="#222" font-weight="normal">SCL</text>
 <text x="1107" y="488" font-size="13" text-anchor="end" fill="#222" font-weight="bold">SCD40 (0x62)</text>
 <polyline points="664,572 720,572" fill="none" stroke="#6a3d9a" stroke-width="2.2"/>
-<path d="M748,559 L748,585 L720,572 Z" fill="#3f7fe0" stroke="#222" stroke-width="2"/><path d="M720,559 V585" stroke="#222" stroke-width="2.5"/>
+<path d="M720,559 L720,585 L748,572 Z" fill="#3f7fe0" stroke="#222" stroke-width="2"/><path d="M748,559 V585" stroke="#222" stroke-width="2.5"/>
 <path d="M730,557 l-7,-10 m0,0 l0,6 m0,-6 l6,2 M740,555 l-7,-10 m0,0 l0,6 m0,-6 l6,2" stroke="#222" stroke-width="1.5" fill="none"/>
-<polyline points="748,572 900,572 900,428" fill="none" stroke="#d9730d" stroke-width="2.2"/>
-<circle cx="900" cy="428" r="4.5" fill="#d9730d"/>
+<polyline points="748,572 900,572 900,464" fill="none" stroke="#222" stroke-width="2.2"/>
+<circle cx="900" cy="464" r="4.5" fill="#222"/>
 <text x="720" y="604" font-size="13" text-anchor="start" fill="#222" font-weight="normal">LED CO2 (blu)</text>
 <text x="908" y="577" font-size="13" text-anchor="start" fill="#c62828" font-weight="bold">(2) senza resistenza</text>
-<text x="402" y="505" font-size="13" text-anchor="end" fill="#222" font-weight="normal">GPIO21 (SDA)</text>
+<text x="402" y="505" font-size="13" text-anchor="end" fill="#222" font-weight="normal">GPIO22 (SDA)</text>
 <polyline points="410,500 600,500" fill="none" stroke="#1f4e8c" stroke-width="2.2"/>
-<text x="402" y="541" font-size="13" text-anchor="end" fill="#222" font-weight="normal">GPIO22 (SCL)</text>
+<text x="402" y="541" font-size="13" text-anchor="end" fill="#222" font-weight="normal">GPIO21 (SCL)</text>
 <polyline points="410,536 600,536" fill="none" stroke="#1f4e8c" stroke-width="2.2"/>
 <text x="402" y="577" font-size="13" text-anchor="end" fill="#222" font-weight="normal">GPIO26</text>
 <polyline points="410,572 600,572" fill="none" stroke="#6a3d9a" stroke-width="2.2"/>
@@ -109,10 +109,10 @@
 <text x="958" y="811" font-size="13" text-anchor="start" fill="#222" font-weight="normal">SCL</text>
 <text x="1107" y="758" font-size="13" text-anchor="end" fill="#222" font-weight="bold">GY-SGP30 (0x58)</text>
 <polyline points="664,842 720,842" fill="none" stroke="#6a3d9a" stroke-width="2.2"/>
-<path d="M748,829 L748,855 L720,842 Z" fill="#43b04a" stroke="#222" stroke-width="2"/><path d="M720,829 V855" stroke="#222" stroke-width="2.5"/>
+<path d="M720,829 L720,855 L748,842 Z" fill="#43b04a" stroke="#222" stroke-width="2"/><path d="M748,829 V855" stroke="#222" stroke-width="2.5"/>
 <path d="M730,827 l-7,-10 m0,0 l0,6 m0,-6 l6,2 M740,825 l-7,-10 m0,0 l0,6 m0,-6 l6,2" stroke="#222" stroke-width="1.5" fill="none"/>
-<polyline points="748,842 900,842 900,698" fill="none" stroke="#d9730d" stroke-width="2.2"/>
-<circle cx="900" cy="698" r="4.5" fill="#d9730d"/>
+<polyline points="748,842 900,842 900,734" fill="none" stroke="#222" stroke-width="2.2"/>
+<circle cx="900" cy="734" r="4.5" fill="#222"/>
 <text x="720" y="874" font-size="13" text-anchor="start" fill="#222" font-weight="normal">LED VOC (verde)</text>
 <text x="908" y="847" font-size="13" text-anchor="start" fill="#c62828" font-weight="bold">(2) senza resistenza</text>
 <text x="402" y="847" font-size="13" text-anchor="end" fill="#222" font-weight="normal">GPIO27</text>
@@ -163,8 +163,8 @@
 <polyline points="206,572 250,572" fill="none" stroke="#6a3d9a" stroke-width="2.2"/>
 <text x="28" y="548" font-size="13" text-anchor="start" fill="#c62828" font-weight="bold">(2) senza resistenza</text>
 <text x="192" y="604" font-size="13" text-anchor="middle" fill="#222" font-weight="normal">LED ESP (rosso)</text>
-<text x="40" y="935" font-size="13" text-anchor="start" fill="#222" font-weight="normal">LED esterni accesi con pin a LOW, LED Wi-Fi con pin a HIGH. J1, J2, J3: connettori a 6 posti con 5 fili. L’ordine qui è logico, non quello fisico dei contatti.</text>
-<text x="40" y="958" font-size="13" text-anchor="start" fill="#222" font-weight="normal">(1) Il LED PM è alimentato a 5V, gli altri a 3V3. A pin HIGH (spento) restano circa 1,7 V ai capi di LED e resistenza:</text>
+<text x="40" y="935" font-size="13" text-anchor="start" fill="#222" font-weight="normal">LED PM ed ESP accesi con pin a LOW; CO2, VOC e Wi-Fi con pin a HIGH. J1, J2, J3: connettori a 6 posti con 5 fili. L’ordine qui è logico, non quello fisico dei contatti.</text>
+<text x="40" y="958" font-size="13" text-anchor="start" fill="#222" font-weight="normal">(1) Il LED PM è alimentato a 5V, l’ESP a 3V3; CO2 e VOC vanno a GND. A pin HIGH (spento) restano circa 1,7 V ai capi di LED e resistenza:</text>
 <text x="40" y="977" font-size="13" text-anchor="start" fill="#222" font-weight="normal">può restare debolmente acceso.</text>
 <text x="40" y="1000" font-size="13" text-anchor="start" fill="#c62828" font-weight="normal">(2) LED ESP, CO2 e VOC senza resistenza: la corrente è limitata solo dal pin. Consigliata una resistenza da 220 Ω in serie.</text>
 </svg>
