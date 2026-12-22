@@ -24,12 +24,12 @@ ota:
 
 wifi:
   networks:
-    - ssid: !secret home_wifi_ssid
-      password: !secret home_wifi_password
     - ssid: !secret wifi_ssid
       password: !secret wifi_password
     - ssid: !secret toolbox_wifi_ssid
       password: !secret toolbox_wifi_password
+    - ssid: !secret fablab_wifi_ssid
+      password: !secret fablab_wifi_password
 
   ap:
     ap_timeout: 30s
@@ -37,6 +37,9 @@ wifi:
 http_request:
   useragent: esphome/device
   timeout: 10s
+  # The POST blocks the main loop; an HTTPS handshake on weak WiFi can take
+  # longer than the default 5 s task watchdog and reboot the board.
+  watchdog_timeout: 15s
 
 web_server:
   port: 80
@@ -82,6 +85,13 @@ output:
       number: GPIO33
       inverted: true
     id: led_ready
+  # Blue LED on the NodeMCU-32S itself (GPIO2, lit when HIGH): on while WiFi
+  # is connected. GPIO2 is a strapping pin, but driving an LED from it is fine.
+  - platform: gpio
+    pin:
+      number: GPIO2
+      ignore_strapping_warning: true
+    id: led_wifi
 
 globals:  # millis() of each sensor's last valid reading; 0 = none yet
   - id: last_pm_ms
@@ -184,7 +194,7 @@ button:
           value: 430
 
 interval:
-  # ESP LED: solid once WiFi is up and every sensor has given a reading
+  # Onboard LED: WiFi connected. ESP LED: solid once WiFi is up and every sensor has given a reading
   # recently (SCD40 every 60 s, SGP30 every 30 s, SDS011 every 5 min); blinks
   # otherwise (booting, no WiFi, or a sensor not answering: check its wiring).
   - interval: 500ms
@@ -195,7 +205,9 @@ interval:
           auto fresh = [now](uint32_t t, uint32_t max_ms) {
             return t != 0 && now - t < max_ms;
           };
-          bool ready = wifi::global_wifi_component->is_connected() &&
+          bool wifi_up = wifi::global_wifi_component->is_connected();
+          id(led_wifi).set_state(wifi_up);
+          bool ready = wifi_up &&
                        fresh(id(last_co2_ms), 180000) &&
                        fresh(id(last_voc_ms), 180000) &&
                        fresh(id(last_pm_ms), 720000);

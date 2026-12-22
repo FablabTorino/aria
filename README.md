@@ -49,6 +49,7 @@ LOW, `inverted: true` nel YAML).
 | CO2 | CO2 ≥ 1000 ppm |
 | VOC | TVOC ≥ 660 ppb |
 | ESP | **fisso** = Wi-Fi connesso e tutti e tre i sensori hanno letto di recente; **lampeggia** = in avvio, senza Wi-Fi o un sensore non risponde (controllarne i fili) |
+| Blu sulla scheda (GPIO2) | Wi-Fi connesso. Con questo acceso e ESP che lampeggia, il problema è un sensore |
 
 Soglie modificabili in `substitutions` in cima al YAML.
 
