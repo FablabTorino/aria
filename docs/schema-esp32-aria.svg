@@ -5,9 +5,9 @@
 <text x="330" y="350" font-size="20" text-anchor="middle" fill="#222" font-weight="bold">ESP32</text>
 <text x="330" y="372" font-size="13" text-anchor="middle" fill="#222" font-weight="normal">NodeMCU-32S</text>
 <rect x="585" y="100" width="545" height="260" rx="4" fill="#fafafa" stroke="#888" stroke-width="2" stroke-dasharray="7 5"/>
-<text x="685" y="124" font-size="15" text-anchor="start" fill="#222" font-weight="bold">Scheda 1 · PM: polveri sottili</text>
+<text x="685" y="124" font-size="15" text-anchor="start" fill="#222" font-weight="bold">Scheda 3 · PM: polveri sottili</text>
 <rect x="600" y="138" width="64" height="184" rx="4" fill="#fff" stroke="#222" stroke-width="2" />
-<text x="632" y="131" font-size="14" text-anchor="middle" fill="#222" font-weight="bold">J1</text>
+<text x="632" y="131" font-size="14" text-anchor="middle" fill="#222" font-weight="bold">J3</text>
 <text x="632" y="163" font-size="13" text-anchor="middle" fill="#222" font-weight="normal">5V</text>
 <text x="632" y="199" font-size="13" text-anchor="middle" fill="#222" font-weight="normal">GND</text>
 <text x="632" y="235" font-size="13" text-anchor="middle" fill="#222" font-weight="normal">TXD</text>
@@ -84,9 +84,9 @@
 <text x="402" y="577" font-size="13" text-anchor="end" fill="#222" font-weight="normal">GPIO26</text>
 <polyline points="410,572 600,572" fill="none" stroke="#6a3d9a" stroke-width="2.2"/>
 <rect x="585" y="640" width="545" height="260" rx="4" fill="#fafafa" stroke="#888" stroke-width="2" stroke-dasharray="7 5"/>
-<text x="685" y="664" font-size="15" text-anchor="start" fill="#222" font-weight="bold">Scheda 3 · TVOC</text>
+<text x="685" y="664" font-size="15" text-anchor="start" fill="#222" font-weight="bold">Scheda 1 · TVOC</text>
 <rect x="600" y="678" width="64" height="184" rx="4" fill="#fff" stroke="#222" stroke-width="2" />
-<text x="632" y="671" font-size="14" text-anchor="middle" fill="#222" font-weight="bold">J3</text>
+<text x="632" y="671" font-size="14" text-anchor="middle" fill="#222" font-weight="bold">J1</text>
 <text x="632" y="703" font-size="13" text-anchor="middle" fill="#222" font-weight="normal">3V3</text>
 <text x="632" y="739" font-size="13" text-anchor="middle" fill="#222" font-weight="normal">GND</text>
 <text x="632" y="775" font-size="13" text-anchor="middle" fill="#222" font-weight="normal">SDA</text>

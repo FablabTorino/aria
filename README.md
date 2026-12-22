@@ -29,15 +29,15 @@ Ogni modulo arriva con un connettore da 5 fili.
 
 | Modulo | Pin modulo | ESP32 | Note |
 |---|---|---|---|
-| 1 SDS011 | GND / 5V | GND / **5V** (VIN) | serve 5 V: a 3.3 V risponde ma la ventola gira piano e le letture sono sballate |
-| 1 SDS011 | TXD / RXD | GPIO16 (RX2) / GPIO17 (TX2) | incrociati; logica 3.3 V |
-| 1 LED PM | | GPIO25 | |
+| 1 GY-SGP30 | GND / VIN | GND / 3V3 | indirizzo 0x58 |
+| 1 GY-SGP30 | SDA / SCL | GPIO22 / GPIO21 | in parallelo all'SCD40 |
+| 1 LED VOC | | GPIO27 | |
 | 2 SCD40 | GND / VCC | GND / 3V3 | indirizzo 0x62 |
 | 2 SCD40 | SDA / SCL | GPIO22 / GPIO21 | al contrario della coppia I2C abituale dell'ESP32 (SDA 21, SCL 22): la scheda è cablata così |
 | 2 LED CO2 | | GPIO26 | |
-| 3 GY-SGP30 | GND / VIN | GND / 3V3 | indirizzo 0x58 |
-| 3 GY-SGP30 | SDA / SCL | GPIO22 / GPIO21 | in parallelo all'SCD40 |
-| 3 LED VOC | | GPIO27 | |
+| 3 SDS011 | GND / 5V | GND / **5V** (VIN) | serve 5 V: a 3.3 V risponde ma la ventola gira piano e le letture sono sballate |
+| 3 SDS011 | TXD / RXD | GPIO16 (RX2) / GPIO17 (TX2) | incrociati; logica 3.3 V |
+| 3 LED PM | | GPIO25 | |
 | LED ESP | | GPIO33 | |
 
 ### LED

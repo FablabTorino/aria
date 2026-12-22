@@ -1,7 +1,7 @@
 substitutions:
-  pm25_warn: "25"      # LED 1 (PM) on at/above this PM2.5, µg/m³
+  pm25_warn: "25"      # LED 3 (PM) on at/above this PM2.5, µg/m³
   co2_warn_ppm: "1000" # LED 2 (CO2) on at/above this
-  tvoc_warn_ppb: "660" # LED 3 (VOC) on at/above this SGP30 TVOC
+  tvoc_warn_ppb: "660" # LED 1 (VOC) on at/above this SGP30 TVOC
 
 esphome:
   name: esp32-aria
