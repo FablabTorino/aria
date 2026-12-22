@@ -69,7 +69,7 @@
 <text x="958" y="469" font-size="13" text-anchor="start" fill="#222" font-weight="normal">GND</text>
 <text x="958" y="505" font-size="13" text-anchor="start" fill="#222" font-weight="normal">SDA</text>
 <text x="958" y="541" font-size="13" text-anchor="start" fill="#222" font-weight="normal">SCL</text>
-<text x="1107" y="488" font-size="13" text-anchor="end" fill="#222" font-weight="bold">SCD40 (0x62)</text>
+<text x="1107" y="488" font-size="13" text-anchor="end" fill="#222" font-weight="bold">SCD41 (0x62)</text>
 <polyline points="664,572 720,572" fill="none" stroke="#6a3d9a" stroke-width="2.2"/>
 <path d="M720,559 L720,585 L748,572 Z" fill="#3f7fe0" stroke="#222" stroke-width="2"/><path d="M748,559 V585" stroke="#222" stroke-width="2.5"/>
 <path d="M730,557 l-7,-10 m0,0 l0,6 m0,-6 l6,2 M740,555 l-7,-10 m0,0 l0,6 m0,-6 l6,2" stroke="#222" stroke-width="1.5" fill="none"/>

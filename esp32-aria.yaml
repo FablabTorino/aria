@@ -54,9 +54,9 @@ uart:
   tx_pin: GPIO17  # needed so ESPHome can sleep the fan/laser between reads
   baud_rate: 9600
 
-# SCD40 and GY-SGP30 on the same bus: VCC -> 3V3, GND -> GND, SDA -> GPIO22,
+# SCD41 and GY-SGP30 on the same bus: VCC -> 3V3, GND -> GND, SDA -> GPIO22,
 # SCL -> GPIO21 (the reverse of the usual ESP32 pair: that is how this board
-# was wired). Addresses: SGP30 0x58, SCD40 0x62.
+# was wired). Addresses: SGP30 0x58, SCD41 0x62.
 i2c:
   sda: GPIO22
   scl: GPIO21
@@ -128,10 +128,10 @@ sensor:
       name: "PM10"
       id: pm10
   - platform: scd4x
-    id: scd40
+    id: scd41
     co2:
       name: "CO2"
-      id: scd40_co2
+      id: scd41_co2
       on_value:
         then:
           - lambda: |-
@@ -139,22 +139,22 @@ sensor:
               id(led_co2).set_state(x >= ${co2_warn_ppm});
     temperature:
       name: "Temperature"
-      id: scd40_temperature
+      id: scd41_temperature
     humidity:
       name: "Humidity"
-      id: scd40_humidity
+      id: scd41_humidity
   # GY-SGP30. Measures every 1 s (its baseline algorithm needs it); publishes a
-  # 30 s average. Humidity-compensated with the SCD40's readings. Baseline is
+  # 30 s average. Humidity-compensated with the SCD41's readings. Baseline is
   # saved to flash every hour and restored at boot. First 15 s after power-on
   # it reports 400 ppm / 0 ppb; baseline needs ~12 h to settle on a fresh
-  # sensor. eCO2 is estimated from VOCs: the real CO2 is the SCD40's.
+  # sensor. eCO2 is estimated from VOCs: the real CO2 is the SCD41's.
   - platform: sgp30
     address: 0x58
     update_interval: 1s
     store_baseline: true
     compensation:
-      humidity_source: scd40_humidity
-      temperature_source: scd40_temperature
+      humidity_source: scd41_humidity
+      temperature_source: scd41_temperature
     eco2:
       name: "eCO2"
       id: sgp30_eco2
@@ -196,12 +196,12 @@ button:
     entity_category: config
     on_press:
       - scd4x.perform_forced_calibration:
-          id: scd40
+          id: scd41
           value: 430
 
 interval:
   # Onboard LED: WiFi connected. ESP LED: solid once WiFi is up and every sensor has given a reading
-  # recently (SCD40 every 60 s, SGP30 every 30 s, SDS011 every 5 min); blinks
+  # recently (SCD41 every 60 s, SGP30 every 30 s, SDS011 every 5 min); blinks
   # otherwise (booting, no WiFi, or a sensor not answering: check its wiring).
   - interval: 500ms
     then:
@@ -232,8 +232,8 @@ interval:
           json: !lambda |-
             root["pm2_5"] = id(pm25).state;
             root["pm10"] = id(pm10).state;
-            root["co2"] = id(scd40_co2).state;
-            root["temperature"] = id(scd40_temperature).state;
-            root["humidity"] = id(scd40_humidity).state;
+            root["co2"] = id(scd41_co2).state;
+            root["temperature"] = id(scd41_temperature).state;
+            root["humidity"] = id(scd41_humidity).state;
             root["eco2"] = id(sgp30_eco2).state;
             root["tvoc"] = id(sgp30_tvoc).state;

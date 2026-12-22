@@ -1,5 +1,5 @@
 // The three sensors on esp32-aria. Specs are datasheet values; usage figures are mock.
-export type ModuleId = 'sds011' | 'scd40' | 'sgp30';
+export type ModuleId = 'sds011' | 'scd41' | 'sgp30';
 
 export interface Module {
   id: ModuleId;
@@ -61,11 +61,11 @@ export const MODULES: Module[] = [
     usage: { running: '248 h', nextCleaning: 'in 4 m', recalibration: 'Not necessary' },
   },
   {
-    id: 'scd40',
+    id: 'scd41',
     name: 'CO₂ module',
-    model: 'SCD40',
+    model: 'SCD41',
     maker: 'Sensirion',
-    spec: 'SCD40 · CO₂, temp, RH',
+    spec: 'SCD41 · CO₂, temp, RH',
     color: 'var(--blue)',
     lifeLeft: 0.9,
     lifeLabel: '9 Y',
@@ -73,15 +73,15 @@ export const MODULES: Module[] = [
     entity: 'co2',
     general: [
       ['NAME', 'CO₂ SENSOR'],
-      ['MODEL', 'SCD40'],
+      ['MODEL', 'SCD41'],
       ['MANUFACTURER', 'SENSIRION'],
       ['TECHNOLOGY', 'PHOTOACOUSTIC NDIR'],
       ['CONNECTION', 'I²C · 0x62'],
     ],
     measurement: [
       ['PARAMETERS', 'CO₂, TEMP, RH'],
-      ['RANGE', '400–2000 ppm'],
-      ['ACCURACY', '±(50 ppm + 5%)'],
+      ['RANGE', '400–5000 ppm'],
+      ['ACCURACY', '±(50 ppm + 2.5%) up to 1000 ppm'],
       ['RESPONSE TIME', '60 s'],
     ],
     power: [

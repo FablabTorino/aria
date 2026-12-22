@@ -2,7 +2,7 @@
 
 Misura della qualità dell'aria al FabLab. Una scheda ESP32 con firmware
 ESPHome (`esp32-aria.yaml`) legge polveri sottili (SDS011), CO2, temperatura e
-umidità (SCD40) e composti organici volatili (SGP30), e segnala i superamenti
+umidità (SCD41) e composti organici volatili (SGP30), e segnala i superamenti
 di soglia con dei LED. Ogni 60 s manda le letture via webhook a Home Assistant,
 che le raccoglie da qualsiasi rete e ne tiene lo storico. L'app web Airò
 (`app/`, https://fablabtorino.github.io/aria/) legge i dati da Home Assistant
@@ -19,7 +19,7 @@ Altre schede di prova (solo CO2, MiCS-4514, SGP41, …):
 
 ## Scheda esp32-aria
 
-NodeMCU-32S con SDS011 (polveri sottili) + SCD40 (CO2, temperatura, umidità) +
+NodeMCU-32S con SDS011 (polveri sottili) + SCD41 (CO2, temperatura, umidità) +
 GY-SGP30 (TVOC, eCO2). Un LED per sensore più un LED di stato della scheda.
 Ogni modulo arriva con un connettore da 5 fili.
 
@@ -30,10 +30,10 @@ Ogni modulo arriva con un connettore da 5 fili.
 | Modulo | Pin modulo | ESP32 | Note |
 |---|---|---|---|
 | 1 GY-SGP30 | GND / VIN | GND / 3V3 | indirizzo 0x58 |
-| 1 GY-SGP30 | SDA / SCL | GPIO22 / GPIO21 | in parallelo all'SCD40 |
+| 1 GY-SGP30 | SDA / SCL | GPIO22 / GPIO21 | in parallelo all'SCD41 |
 | 1 LED VOC | | GPIO27 | |
-| 2 SCD40 | GND / VCC | GND / 3V3 | indirizzo 0x62 |
-| 2 SCD40 | SDA / SCL | GPIO22 / GPIO21 | al contrario della coppia I2C abituale dell'ESP32 (SDA 21, SCL 22): la scheda è cablata così |
+| 2 SCD41 | GND / VCC | GND / 3V3 | indirizzo 0x62 |
+| 2 SCD41 | SDA / SCL | GPIO22 / GPIO21 | al contrario della coppia I2C abituale dell'ESP32 (SDA 21, SCL 22): la scheda è cablata così |
 | 2 LED CO2 | | GPIO26 | |
 | 3 SDS011 | GND / 5V | GND / **5V** (VIN) | serve 5 V: a 3.3 V risponde ma la ventola gira piano e le letture sono sballate |
 | 3 SDS011 | TXD / RXD | GPIO16 (RX2) / GPIO17 (TX2) | incrociati; logica 3.3 V |
@@ -68,10 +68,10 @@ Soglie modificabili in `substitutions` in cima al YAML.
 - **SDS011**: legge ogni 5 minuti (si accende 30 s prima, per allungare la vita
   del laser). Dopo l'avvio il LED ESP lampeggia finché non arriva la prima
   lettura.
-- **SCD40**: la CO2 vera. Calibrazione: tenere la scheda 3+ minuti all'aperto
+- **SCD41**: la CO2 vera. Calibrazione: tenere la scheda 3+ minuti all'aperto
   (all'ombra, senza nessuno che ci respiri vicino), poi premere **"Calibrate
   CO2 to 430 ppm (outdoor air)"** nella pagina web.
-- **SGP30**: compensato con umidità e temperatura dell'SCD40. eCO2 è una stima
+- **SGP30**: compensato con umidità e temperatura dell'SCD41. eCO2 è una stima
   dai VOC, non una misura di CO2. Baseline salvata in flash, ~12 h per
   stabilizzarsi su un sensore nuovo.
 
@@ -81,7 +81,7 @@ Soglie modificabili in `substitutions` in cima al YAML.
 |---|---|---|
 | SGP30 (TVOC) | VOC totali, ppb relativi | **il più utile**: reagisce allo stirene dell'ABS in meno di un minuto. Valore relativo (baseline automatica), utile per le variazioni |
 | SDS011 (PM2.5/PM10) | particelle ≥ 0.3 µm, ogni 5 min | quasi cieco: le stampanti emettono soprattutto particelle ultrafini (< 0.1 µm). Un PM10 che sale con PM2.5 fermo è polvere (persone, spostamenti), non la stampa |
-| SCD40 (CO2) | CO2 reale | non riguarda la stampa: misura le persone e il ricambio d'aria |
+| SCD41 (CO2) | CO2 reale | non riguarda la stampa: misura le persone e il ricambio d'aria |
 
 ## Configurazione e flash
 
