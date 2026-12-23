@@ -30,6 +30,8 @@ wifi:
       password: !secret toolbox_wifi_password
     - ssid: !secret fablab_wifi_ssid
       password: !secret fablab_wifi_password
+    - ssid: !secret home_wifi_ssid
+      password: !secret home_wifi_password
 
   ap:
     ap_timeout: 30s
