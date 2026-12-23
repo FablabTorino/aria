@@ -45,10 +45,10 @@ Ogni modulo arriva con un connettore da 5 fili.
 
 Cablaggio:
 
-- PM (giallo) ed ESP (rosso): alimentazione (5V per PM, 3V3 per ESP) →
-  resistenza 220 Ω → anodo, catodo → pin; acceso con pin a LOW (`inverted:
-  true` nel YAML).
-- CO2 (blu) e VOC (verde): pin → anodo, catodo → GND; acceso con pin a HIGH.
+- PM (giallo): 5V → resistenza 220 Ω → anodo, catodo → pin; acceso con pin a
+  LOW (`inverted: true` nel YAML).
+- ESP (rosso), CO2 (blu) e VOC (verde): pin → anodo, catodo → GND; acceso con
+  pin a HIGH.
 
 Stato attuale: solo il LED PM (giallo) ha la
 resistenza; ESP (rosso), CO2 (blu) e VOC (verde) ne sono privi, da aggiungere;

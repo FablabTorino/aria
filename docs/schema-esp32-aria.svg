@@ -153,18 +153,18 @@
 <text x="182" y="235" font-size="13" text-anchor="middle" fill="#222" font-weight="bold">GND</text>
 <text x="258" y="125" font-size="11" text-anchor="start" fill="#555" font-weight="normal">USB: alimentazione</text>
 <text x="258" y="577" font-size="13" text-anchor="start" fill="#222" font-weight="normal">GPIO33</text>
-<rect x="30" y="561" width="46" height="22" rx="4" fill="#fff" stroke="#d9730d" stroke-width="2" />
-<text x="53" y="577" font-size="13" text-anchor="middle" fill="#d9730d" font-weight="bold">3V3</text>
-<polyline points="76,572 178,572" fill="none" stroke="#d9730d" stroke-width="2.2"/>
-<g transform="translate(384,0) scale(-1,1)">
+<rect x="30" y="561" width="46" height="22" rx="4" fill="#fff" stroke="#222" stroke-width="2" />
+<text x="53" y="577" font-size="13" text-anchor="middle" fill="#222" font-weight="bold">GND</text>
+<polyline points="76,572 178,572" fill="none" stroke="#222" stroke-width="2.2"/>
+<g>
 <path d="M206,559 L206,585 L178,572 Z" fill="#e53935" stroke="#222" stroke-width="2"/><path d="M178,559 V585" stroke="#222" stroke-width="2.5"/>
 <path d="M188,557 l-7,-10 m0,0 l0,6 m0,-6 l6,2 M198,555 l-7,-10 m0,0 l0,6 m0,-6 l6,2" stroke="#222" stroke-width="1.5" fill="none"/>
 </g>
 <polyline points="206,572 250,572" fill="none" stroke="#6a3d9a" stroke-width="2.2"/>
 <text x="28" y="548" font-size="13" text-anchor="start" fill="#c62828" font-weight="bold">(2) senza resistenza</text>
 <text x="192" y="604" font-size="13" text-anchor="middle" fill="#222" font-weight="normal">LED ESP (rosso)</text>
-<text x="40" y="935" font-size="13" text-anchor="start" fill="#222" font-weight="normal">LED PM ed ESP accesi con pin a LOW; CO2, VOC e Wi-Fi con pin a HIGH. J1, J2, J3: connettori a 6 posti con 5 fili. L’ordine qui è logico, non quello fisico dei contatti.</text>
-<text x="40" y="958" font-size="13" text-anchor="start" fill="#222" font-weight="normal">(1) Il LED PM è alimentato a 5V, l’ESP a 3V3; CO2 e VOC vanno a GND. A pin HIGH (spento) restano circa 1,7 V ai capi di LED e resistenza:</text>
+<text x="40" y="935" font-size="13" text-anchor="start" fill="#222" font-weight="normal">LED PM acceso con pin a LOW; ESP, CO2, VOC e Wi-Fi con pin a HIGH. J1, J2, J3: connettori a 6 posti con 5 fili. L’ordine qui è logico, non quello fisico dei contatti.</text>
+<text x="40" y="958" font-size="13" text-anchor="start" fill="#222" font-weight="normal">(1) Il LED PM è alimentato a 5V; ESP, CO2 e VOC vanno a GND. A pin HIGH (spento) restano circa 1,7 V ai capi di LED e resistenza:</text>
 <text x="40" y="977" font-size="13" text-anchor="start" fill="#222" font-weight="normal">può restare debolmente acceso.</text>
 <text x="40" y="1000" font-size="13" text-anchor="start" fill="#c62828" font-weight="normal">(2) LED ESP, CO2 e VOC senza resistenza: la corrente è limitata solo dal pin. Consigliata una resistenza da 220 Ω in serie.</text>
 </svg>

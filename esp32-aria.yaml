@@ -66,9 +66,9 @@ i2c:
   scl: GPIO21
   scan: true
 
-# PM and ESP LEDs wired supply -> LED -> pin, so lit when the pin is LOW
-# (inverted): PM from 5V through 220 ohm, ESP from 3V3. CO2 and VOC LEDs wired
-# pin -> LED -> GND, so lit when the pin is HIGH. ESP, CO2 and VOC have no
+# PM LED wired 5V -> 220 ohm -> LED -> pin, so lit when the pin is LOW
+# (inverted). ESP, CO2 and VOC LEDs wired pin -> LED -> GND, so lit when the
+# pin is HIGH. ESP, CO2 and VOC have no
 # resistor yet, so drive_strength is at its minimum to limit the current (add
 # 220 ohm in series).
 # GPIO33/25/26/27 are next to each other on the left header
@@ -92,7 +92,6 @@ output:
   - platform: gpio
     pin:
       number: GPIO33
-      inverted: true
       drive_strength: 5mA
     id: led_ready
   # Blue LED on the NodeMCU-32S itself (GPIO2, lit when HIGH): on while WiFi
