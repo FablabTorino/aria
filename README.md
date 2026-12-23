@@ -1,7 +1,7 @@
 # AriaAlFabLabSensors
 
 Misura della qualità dell'aria al FabLab. Una scheda ESP32 con firmware
-ESPHome (`esp32-aria.yaml`) legge polveri sottili (SDS011), CO2, temperatura e
+ESPHome (`esp32-aria.yaml`) legge polveri sottili (PMS5003), CO2, temperatura e
 umidità (SCD41) e composti organici volatili (SGP30), e segnala i superamenti
 di soglia con dei LED. Ogni 60 s manda le letture via webhook a Home Assistant,
 che le raccoglie da qualsiasi rete e ne tiene lo storico. L'app web Airò
@@ -19,7 +19,7 @@ Altre schede di prova (solo CO2, MiCS-4514, SGP41, …):
 
 ## Scheda esp32-aria
 
-NodeMCU-32S con SDS011 (polveri sottili) + SCD41 (CO2, temperatura, umidità) +
+NodeMCU-32S con PMS5003 (polveri sottili) + SCD41 (CO2, temperatura, umidità) +
 GY-SGP30 (TVOC, eCO2). Un LED per sensore più un LED di stato della scheda.
 Ogni modulo arriva con un connettore da 5 fili.
 
@@ -35,8 +35,9 @@ Ogni modulo arriva con un connettore da 5 fili.
 | 2 SCD41 | GND / VCC | GND / 3V3 | indirizzo 0x62 |
 | 2 SCD41 | SDA / SCL | GPIO22 / GPIO21 | al contrario della coppia I2C abituale dell'ESP32 (SDA 21, SCL 22): la scheda è cablata così |
 | 2 LED CO2 | | GPIO26 | |
-| 3 SDS011 | GND / 5V | GND / **5V** (VIN) | serve 5 V: a 3.3 V risponde ma la ventola gira piano e le letture sono sballate |
-| 3 SDS011 | TXD / RXD | GPIO16 (RX2) / GPIO17 (TX2) | incrociati; logica 3.3 V |
+| 3 PMS5003 | VCC (pin 1) / GND (pin 2) | **5V** (VIN) / GND | serve 5 V: la ventola deve dare il flusso d'aria previsto dalla calibrazione |
+| 3 PMS5003 | TX (pin 5) / RX (pin 4) | GPIO16 (RX2) / GPIO17 (TX2) | incrociati; logica 3.3 V. RX serve per mettere in standby ventola e laser |
+| 3 PMS5003 | SET (pin 3) / RESET (pin 6) | scollegati | pull-up interni: il sensore resta acceso |
 | 3 LED PM | | GPIO25 | |
 | LED ESP | | GPIO33 | |
 
@@ -65,8 +66,10 @@ Soglie modificabili in `substitutions` in cima al YAML.
 
 ### Sensori
 
-- **SDS011**: legge ogni 5 minuti (si accende 30 s prima, per allungare la vita
-  del laser). Dopo l'avvio il LED ESP lampeggia finché non arriva la prima
+- **PMS5003**: legge ogni 5 minuti (si accende 30 s prima, poi torna in
+  standby, per allungare la vita di ventola e laser). Ingresso e uscita
+  dell'aria sono sullo stesso lato: lasciarlo libero, lontano dalle pareti
+  della scatola. Dopo l'avvio il LED ESP lampeggia finché non arriva la prima
   lettura.
 - **SCD41**: la CO2 vera. Calibrazione: tenere la scheda 3+ minuti all'aperto
   (all'ombra, senza nessuno che ci respiri vicino), poi premere **"Calibrate
@@ -80,7 +83,7 @@ Soglie modificabili in `substitutions` in cima al YAML.
 | Sensore | Misura | Stampa 3D |
 |---|---|---|
 | SGP30 (TVOC) | VOC totali, ppb relativi | **il più utile**: reagisce allo stirene dell'ABS in meno di un minuto. Valore relativo (baseline automatica), utile per le variazioni |
-| SDS011 (PM2.5/PM10) | particelle ≥ 0.3 µm, ogni 5 min | quasi cieco: le stampanti emettono soprattutto particelle ultrafini (< 0.1 µm). Un PM10 che sale con PM2.5 fermo è polvere (persone, spostamenti), non la stampa |
+| PMS5003 (PM1.0/PM2.5/PM10, conteggio ≥ 0.3 µm) | particelle ≥ 0.3 µm, ogni 5 min | vede poco: le stampanti emettono soprattutto particelle ultrafini (< 0.1 µm). Il conteggio ≥ 0.3 µm sale con la stampa prima che si muova il PM2.5: è quello da guardare. Un PM10 che sale con PM2.5 fermo è polvere (persone, spostamenti), non la stampa. Con umidità alta tutti i valori leggono in eccesso |
 | SCD41 (CO2) | CO2 reale | non riguarda la stampa: misura le persone e il ricambio d'aria |
 
 ## Configurazione e flash
@@ -99,7 +102,7 @@ Scarica l'immagine ESPHome per Docker:
 `docker pull ghcr.io/esphome/esphome`
 
 Prima volta, via USB (da questa cartella; **scollegare prima il 5V
-dell'SDS011**):
+del PMS5003**):
 
 `docker run --rm --privileged -v "${PWD}":/config --device=/dev/ttyUSB0 -it ghcr.io/esphome/esphome run esp32-aria.yaml --device /dev/ttyUSB0`
 
@@ -125,7 +128,7 @@ parte: [Risoluzione problemi](#risoluzione-problemi).
 
 - [ESPHome Web Server](https://esphome.io/components/web_server/)
 - Componenti ESPHome usati:
-  [SDS011](https://esphome.io/components/sensor/sds011/) ·
+  [PMSX003](https://esphome.io/components/sensor/pmsx003/) ·
   [SCD4X](https://esphome.io/components/sensor/scd4x/) ·
   [SGP30](https://esphome.io/components/sensor/sgp30/)
 
@@ -152,7 +155,7 @@ modalità download. Mettercela a mano, mentre esptool è su "Connecting":
 Se il flash si interrompe (`The chip stopped responding`) o nel log del kernel
 compaiono errori USB (`urb status: -71`):
 
-- **scollegare il 5V dei sensori** (SDS011, MiCS-4514): ventola e riscaldatore
+- **scollegare il 5V dei sensori** (PMS5003, SDS011, MiCS-4514): ventola e riscaldatore
   sottraggono corrente durante la scrittura della flash;
 - collegare la scheda **direttamente al portatile**, non a un hub, con un cavo
   corto;

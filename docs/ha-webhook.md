@@ -10,7 +10,7 @@ ogni scheda fa un `POST` JSON ogni 60 s a un webhook di HA:
 | `esp8266-scd40` | `ha_webhook_scd40` | `co2`, `temperature`, `humidity` |
 | `esp8266-c8` | `ha_webhook_c8` | `co2` |
 | `esp32-sgp` | `ha_webhook_sgp` | `eco2`, `tvoc`, `voc_index`, `nox_index` |
-| `esp32-aria` | `ha_webhook_aria` | `pm2_5`, `pm10`, `co2`, `temperature`, `humidity`, `eco2`, `tvoc` |
+| `esp32-aria` | `ha_webhook_aria` | `pm1_0`, `pm2_5`, `pm10`, `pm0_3um`, `co2`, `temperature`, `humidity`, `eco2`, `tvoc` |
 
 Ogni segreto è l'URL completo `https://ha.38c.it/api/webhook/<id>`.
 L'`<id>` fa da password: chi lo conosce può scrivere su quei sensori.
@@ -166,6 +166,13 @@ template:
         allowed_methods: [POST]
         local_only: false
     sensor:
+      - name: "Aria PM1.0"
+        unique_id: aria_aria_pm1_0
+        unit_of_measurement: "µg/m³"
+        device_class: pm1
+        state_class: measurement
+        state: "{{ trigger.json.pm1_0 | round(1) }}"
+        availability: "{{ trigger.json.pm1_0 is number }}"
       - name: "Aria PM2.5"
         unique_id: aria_aria_pm2_5
         unit_of_measurement: "µg/m³"
@@ -180,6 +187,12 @@ template:
         state_class: measurement
         state: "{{ trigger.json.pm10 | round(1) }}"
         availability: "{{ trigger.json.pm10 is number }}"
+      - name: "Aria particelle ≥ 0.3 µm"
+        unique_id: aria_aria_pm0_3um
+        unit_of_measurement: "/dL"
+        state_class: measurement
+        state: "{{ trigger.json.pm0_3um | round(0) }}"
+        availability: "{{ trigger.json.pm0_3um is number }}"
       - name: "Aria CO2"
         unique_id: aria_aria_co2
         unit_of_measurement: "ppm"

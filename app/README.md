@@ -9,7 +9,7 @@ Discover, survey. Controls there keep their state only while the screen is open;
 dead ends say "Not in this prototype".
 
 The mockups' sensors (PMS5003, ENS160 + AHT20, ZE08-CH2O) are replaced by the
-board's real ones: SDS011, SCD41, SGP30 (CO₂ where the design shows formaldehyde).
+board's real ones: PMS5003, SCD41, SGP30 (CO₂ where the design shows formaldehyde).
 Module life, running time and recalibration are mock values (`src/modules.ts`).
 
 The map uses OpenStreetMap tiles, greyed in CSS.

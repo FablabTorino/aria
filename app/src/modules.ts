@@ -1,5 +1,5 @@
 // The three sensors on esp32-aria. Specs are datasheet values; usage figures are mock.
-export type ModuleId = 'sds011' | 'scd41' | 'sgp30';
+export type ModuleId = 'pms5003' | 'scd41' | 'sgp30';
 
 export interface Module {
   id: ModuleId;
@@ -23,11 +23,11 @@ export interface Module {
 
 export const MODULES: Module[] = [
   {
-    id: 'sds011',
+    id: 'pms5003',
     name: 'Particle module',
-    model: 'SDS011',
-    maker: 'Nova Fitness',
-    spec: 'SDS011 · PM2.5, PM10',
+    model: 'PMS5003',
+    maker: 'Plantower',
+    spec: 'PMS5003 · PM1.0, PM2.5, PM10',
     color: 'var(--lime)',
     lifeLeft: 0.85,
     lifeLabel: '7 Y',
@@ -35,28 +35,28 @@ export const MODULES: Module[] = [
     entity: 'pm2_5',
     general: [
       ['NAME', 'PARTICULATE SENSOR'],
-      ['MODEL', 'SDS011'],
-      ['MANUFACTURER', 'NOVA FITNESS'],
+      ['MODEL', 'PMS5003'],
+      ['MANUFACTURER', 'PLANTOWER'],
       ['TECHNOLOGY', 'LASER SCATTERING'],
       ['CONNECTION', 'UART · 9600 BAUD'],
     ],
     measurement: [
-      ['PARAMETERS', 'PM2.5, PM10'],
+      ['PARAMETERS', 'PM1.0, PM2.5, PM10, COUNT'],
       ['PARTICLE SIZE', '0.3–10 µm'],
-      ['RANGE', '0–999.9 µg/m³'],
-      ['RESOLUTION', '0.3 µg/m³'],
-      ['ACCURACY', '±10 µg/m³ · ±15%'],
+      ['RANGE', '0–500 µg/m³'],
+      ['RESOLUTION', '1 µg/m³'],
+      ['ACCURACY', '±10 µg/m³ · ±10%'],
       ['RESPONSE TIME', '≤ 10 s'],
     ],
     power: [
       ['VOLTAGE', '5 V'],
-      ['ACTIVE CURRENT', '70 mA'],
-      ['SLEEP CURRENT', '< 4 mA'],
+      ['ACTIVE CURRENT', '≤ 100 mA'],
+      ['STANDBY CURRENT', '≤ 200 µA'],
     ],
     conditions: [
-      ['TEMPERATURE', '−10 / +50 °C'],
-      ['HUMIDITY', '≤ 70%'],
-      ['LIFESPAN', '8000 h laser'],
+      ['TEMPERATURE', '−10 / +60 °C'],
+      ['HUMIDITY', '0–99%'],
+      ['LIFESPAN', '≥ 3 y (MTTF)'],
     ],
     usage: { running: '248 h', nextCleaning: 'in 4 m', recalibration: 'Not necessary' },
   },

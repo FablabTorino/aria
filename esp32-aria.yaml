@@ -45,11 +45,13 @@ web_server:
   port: 80
   version: 3
 
-# SDS011 on hardware UART2. Sensor 5V -> 5V/VIN (5V from USB, not 3V3: the fan
-# needs 5 V for the airflow the calibration assumes), GND -> GND,
-# TXD -> GPIO16, RXD -> GPIO17 (both 3.3 V logic, no level shifter needed).
+# PMS5003 on hardware UART2. Sensor VCC (pin 1) -> 5V/VIN (5V from USB, not
+# 3V3: the fan needs 5 V for the airflow the calibration assumes),
+# GND (pin 2) -> GND, TX (pin 5) -> GPIO16, RX (pin 4) -> GPIO17 (both 3.3 V
+# logic, no level shifter needed). SET and RESET (pins 3, 6) unconnected:
+# internal pull-ups keep the sensor running.
 uart:
-  id: sds_uart
+  id: pms_uart
   rx_pin: GPIO16
   tx_pin: GPIO17  # needed so ESPHome can sleep the fan/laser between reads
   baud_rate: 9600
@@ -111,11 +113,15 @@ globals:  # millis() of each sensor's last valid reading; 0 = none yet
     initial_value: "0"
 
 sensor:
-  # Wakes the sensor 30 s before each read and sleeps it after (laser life
-  # is ~8000 h of running).
-  - platform: sds011
-    uart_id: sds_uart
+  # Wakes the sensor 30 s before each read and puts it in standby after (fan
+  # and laser wear out with running time).
+  - platform: pmsx003
+    type: PMSX003
+    uart_id: pms_uart
     update_interval: 5min
+    pm_1_0:
+      name: "PM1.0"
+      id: pm1
     pm_2_5:
       name: "PM2.5"
       id: pm25
@@ -127,6 +133,11 @@ sensor:
     pm_10_0:
       name: "PM10"
       id: pm10
+    # Particles >= 0.3 um per 0.1 L: rises with 3D printing before PM2.5 mass
+    # does.
+    pm_0_3um:
+      name: "Particles >= 0.3 um"
+      id: pm0_3um
   - platform: scd4x
     id: scd41
     co2:
@@ -201,7 +212,7 @@ button:
 
 interval:
   # Onboard LED: WiFi connected. ESP LED: solid once WiFi is up and every sensor has given a reading
-  # recently (SCD41 every 60 s, SGP30 every 30 s, SDS011 every 5 min); blinks
+  # recently (SCD41 every 60 s, SGP30 every 30 s, PMS5003 every 5 min); blinks
   # otherwise (booting, no WiFi, or a sensor not answering: check its wiring).
   - interval: 500ms
     then:
@@ -230,8 +241,10 @@ interval:
           request_headers:
             Content-Type: "application/json"
           json: !lambda |-
+            root["pm1_0"] = id(pm1).state;
             root["pm2_5"] = id(pm25).state;
             root["pm10"] = id(pm10).state;
+            root["pm0_3um"] = id(pm0_3um).state;
             root["co2"] = id(scd41_co2).state;
             root["temperature"] = id(scd41_temperature).state;
             root["humidity"] = id(scd41_humidity).state;

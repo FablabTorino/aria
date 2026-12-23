@@ -15,7 +15,7 @@ const HISTORY_MS = 5 * 60_000;
 const BARS = 5;
 // History covers 24 h: windows of 5 bars going back up to 20 h.
 const MAX_OFFSET = 15;
-const MODULE_OF: Record<ReadingKey, ModuleId> = { pm2_5: 'sds011', co2: 'scd41', humidity: 'scd41', temperature: 'scd41', tvoc: 'sgp30' };
+const MODULE_OF: Record<ReadingKey, ModuleId> = { pm2_5: 'pms5003', co2: 'scd41', humidity: 'scd41', temperature: 'scd41', tvoc: 'sgp30' };
 
 export const reading: View = (root, params) => {
   const key = params.key as ReadingKey;
